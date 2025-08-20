@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 body {
   margin: 0; 
 }  
@@ -126,4 +128,8 @@ body {
 .Admin button {
     border-radius: 5px;
     background-color: white;
+}
+
+.Login{
+  flex-direction: column;
 }
