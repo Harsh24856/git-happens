@@ -1,21 +1,37 @@
-import { useState } from "react";
+// Components/DocResume.jsx
+import { useEffect, useState } from "react";
 
-export default function DocResume() {
-  const [formData, setFormData] = useState({
-    full_name: "",
-    age: "",
-    speciality: "",
-    mbbs_college: "",
-    md_ms_college: "",
-    superspecialization: "",
-    fellowship: "",
-    experience: "",
-    ctc_before: "",
-    ctc_expected: "",
-    notes: "",
-  });
+const EMPTY_DOC = {
+  full_name: "",
+  age: "",
+  gender: "",
+  speciality: "",
+  mbbs_college: "",
+  md_ms_college: "",
+  superspecialization: "",
+  fellowship: "",
+  experience: "",
+  ctc_before: "",
+  ctc_expected: "",
+  notes: "",
+};
 
-  // --- Specialities (kept inline as an array for maintainability) ---
+export default function DocResume({ initialData, onSave, asEditor = false }) {
+  const [mode, setMode] = useState("edit");
+  const [formData, setFormData] = useState(EMPTY_DOC);
+
+  // If used as editor, show view when data exists; otherwise start in edit with empty form
+  useEffect(() => {
+    if (!asEditor) return;
+    if (initialData && Object.keys(initialData).length) {
+      setMode("view");
+    } else {
+      setFormData({ ...EMPTY_DOC });
+      setMode("edit");
+    }
+  }, [asEditor, initialData]);
+
+  // --- Specialities (full list) ---
   const specialities = [
     // Specialists
     "Family Medicine Specialist / Family Physician",
@@ -69,6 +85,7 @@ export default function DocResume() {
     "Neurosurgeon",
     "Orthopaedician / Orthopaedician and Joint Replacement Surgeon",
     "Trauma Surgeon",
+
     // Superspecialists
     "Cardiac Anaesthetist",
     "Neuro Anaesthetist",
@@ -119,6 +136,7 @@ export default function DocResume() {
     "Clinical Pharmacologist",
     "Interventional Radiologist",
     "Neuroradiologist",
+
     // Dental Surgeons
     "General Dentist / Dental Surgeon / Dentist",
     "Pediatric Dentist",
@@ -133,32 +151,22 @@ export default function DocResume() {
   // --- Handlers ---
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((p) => ({ ...p, [name]: value }));
   };
-
   const handleDigitsOnly = (e) => {
     const { name, value } = e.target;
-    const cleaned = value.replace(/\D/g, "");
-    setFormData((prev) => ({ ...prev, [name]: cleaned }));
+    setFormData((p) => ({ ...p, [name]: value.replace(/\D/g, "") }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
-    // Simple validation
-    const required = ["full_name", "age", "speciality", "md_ms_college"]; // per your current required fields
+    const required = ["full_name", "age", "gender", "speciality", "md_ms_college"];
     const missing = required.filter((k) => !String(formData[k] || "").trim());
     const ageNum = Number(formData.age);
 
-    if (missing.length) {
-      alert(`Please complete: ${missing.join(", ")}`);
-      return;
-    }
-
-    if (ageNum < 18 || ageNum > 80) {
-      alert("Please enter a valid age between 18 and 80.");
-      return;
-    }
+    if (missing.length) return alert(`Please complete: ${missing.join(", ")}`);
+    if (ageNum < 18 || ageNum > 80) return alert("Please enter a valid age between 18 and 80.");
 
     const payload = {
       ...formData,
@@ -168,38 +176,65 @@ export default function DocResume() {
       ctc_expected: formData.ctc_expected ? Number(formData.ctc_expected) : null,
     };
 
-    console.log("Submitted Data:", payload);
-
-    // Example: hook up to your API
-    // try {
-    //   const res = await fetch("/api/resume/doctor", {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify(payload),
-    //   });
-    //   if (!res.ok) throw new Error("Failed");
-    //   alert("Resume submitted successfully.");
-    // } catch (err) {
-    //   console.error(err);
-    //   alert("Something went wrong. Please try again.");
-    // }
+    if (asEditor && onSave) {
+      onSave(payload);         // updates parent (resumes.doctor)
+      setMode("view");
+    } else {
+      // standalone apply-doctor flow
+      console.log("Submitted Data (doctor):", payload);
+      alert("Doctor resume submitted.");
+    }
   };
 
-  const resetForm = () =>
-    setFormData({
-      full_name: "",
-      age: "",
-      speciality: "",
-      mbbs_college: "",
-      md_ms_college: "",
-      superspecialization: "",
-      fellowship: "",
-      experience: "",
-      ctc_before: "",
-      ctc_expected: "",
-      notes: "",
-    });
+  const startEdit = () => {
+    setFormData(
+      initialData && Object.keys(initialData).length ? { ...initialData } : { ...EMPTY_DOC }
+    );
+    setMode("edit");
+  };
 
+  const resetForm = () => setFormData({ ...EMPTY_DOC });
+
+  // ---------- VIEW MODE (only when used as editor) ----------
+  if (asEditor && mode === "view") {
+    const r = initialData || {};
+    return (
+      <div className="min-h-screen bg-gray-50 flex justify-center items-start py-12 px-4">
+        <div className="w-full max-w-3xl bg-white rounded-2xl shadow-lg border border-blue-100 overflow-hidden">
+          <div className="bg-blue-50 px-6 py-5 border-b border-blue-100">
+            <h2 className="text-2xl font-semibold text-blue-700 text-center">Doctor Resume</h2>
+          </div>
+
+          <div className="p-6 space-y-6">
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Field label="Full Name" value={r.full_name} />
+              <Field label="Age" value={r.age} />
+              <Field label="Speciality" value={r.speciality} />
+              <Field label="MBBS College" value={r.mbbs_college} />
+              <Field label="MD / MS" value={r.md_ms_college} />
+              <Field label="Superspecialization" value={r.superspecialization} />
+              <Field label="Fellowship" value={r.fellowship} />
+              <Field label="Experience (years)" value={r.experience} />
+              <Field label="CTC Before (₹)" value={r.ctc_before} />
+              <Field label="CTC Expected (₹)" value={r.ctc_expected} />
+              {/* <Field label="Notes" value={r.notes} /> */}
+            </dl>
+
+            <div className="flex justify-end">
+              <button
+                onClick={startEdit}
+                className="px-5 py-2.5 rounded-xl bg-blue-600 text-white hover:bg-blue-700"
+              >
+                Edit Resume
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- EDIT MODE (shared by editor + standalone) ----------
   return (
     <div className="min-h-screen bg-gray-50 flex justify-center items-start py-12 px-4">
       <form
@@ -213,51 +248,54 @@ export default function DocResume() {
 
         <div className="p-6 space-y-6">
           {/* Name and Age */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label htmlFor="full_name" className="block text-sm font-medium text-gray-700 mb-1">
-                Full Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="full_name"
-                type="text"
-                name="full_name"
-                value={formData.full_name}
-                onChange={handleChange}
-                className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-            </div>
+         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+  <Labeled id="full_name" label="Full Name" required>
+    <input
+      id="full_name"
+      name="full_name"
+      value={formData.full_name}
+      onChange={handleChange}
+      className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+      required
+    />
+  </Labeled>
 
-            <div>
-              <label htmlFor="age" className="block text-sm font-medium text-gray-700 mb-1">
-                Age <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="age"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
-                name="age"
-                value={formData.age}
-                onChange={handleDigitsOnly}
-                className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
-                required
-              />
-              <p className="text-xs text-gray-500 mt-1">Digits only (18–80).</p>
-            </div>
-          </div>
+  <Labeled id="age" label="Age" required note="Digits only (18–80).">
+    <input
+      id="age"
+      name="age"
+      value={formData.age}
+      onChange={handleDigitsOnly}
+      inputMode="numeric"
+      className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+      required
+    />
+  </Labeled>
+
+  <Labeled id="gender" label="Gender" required>
+    <select
+      id="gender"
+      name="gender"
+      value={formData.gender}
+      onChange={handleChange}
+      className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+      required
+    >
+      <option value="">Select Gender</option>
+      <option value="Male">Male</option>
+      <option value="Female">Female</option>
+      <option value="Other">Other</option>
+    </select>
+  </Labeled>
+</div>
 
           {/* Speciality with datalist */}
           <div>
-            <label htmlFor="speciality" className="block text-sm font-medium text-gray-700 mb-1">
-              Speciality <span className="text-red-500">*</span>
-            </label>
+            <Label htmlFor="speciality" required>Speciality</Label>
             <input
               id="speciality"
               list="specialities"
               name="speciality"
-              placeholder="Select or type Speciality"
               value={formData.speciality}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -272,24 +310,18 @@ export default function DocResume() {
 
           {/* Education */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label htmlFor="mbbs_college" className="block text-sm font-medium text-gray-700 mb-1">
-                MBBS College
-              </label>
+            <Labeled id="mbbs_college" label="MBBS College">
               <input
                 id="mbbs_college"
-                type="text"
                 name="mbbs_college"
                 value={formData.mbbs_college}
                 onChange={handleChange}
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-            </div>
+            </Labeled>
 
             <div>
-              <label htmlFor="md_ms_college" className="block text-sm font-medium text-gray-700 mb-1">
-                MD / MS <span className="text-red-500">*</span>
-              </label>
+              <Label htmlFor="md_ms_college" required>MD / MS</Label>
               <select
                 id="md_ms_college"
                 name="md_ms_college"
@@ -298,9 +330,7 @@ export default function DocResume() {
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
                 required
               >
-                <option value="" disabled>
-                  Select MD or MS
-                </option>
+                <option value="" disabled>Select MD or MS</option>
                 <option value="MD">MD</option>
                 <option value="MS">MS</option>
               </select>
@@ -309,103 +339,74 @@ export default function DocResume() {
 
           {/* Superspecialization & Fellowship */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label htmlFor="superspecialization" className="block text-sm font-medium text-gray-700 mb-1">
-                Superspecialization
-              </label>
+            <Labeled id="superspecialization" label="Superspecialization">
               <input
                 id="superspecialization"
-                type="text"
                 name="superspecialization"
-                placeholder="e.g. DM Cardiology / MCh Neurosurgery"
                 value={formData.superspecialization}
                 onChange={handleChange}
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                placeholder="e.g. DM Cardiology / MCh Neurosurgery"
               />
-            </div>
-
-            <div>
-              <label htmlFor="fellowship" className="block text-sm font-medium text-gray-700 mb-1">
-                Fellowship
-              </label>
+            </Labeled>
+            <Labeled id="fellowship" label="Fellowship">
               <input
                 id="fellowship"
-                type="text"
                 name="fellowship"
                 value={formData.fellowship}
                 onChange={handleChange}
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-            </div>
+            </Labeled>
           </div>
 
           {/* Experience and CTC */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label htmlFor="experience" className="block text-sm font-medium text-gray-700 mb-1">
-                Experience (years)
-              </label>
+            <Labeled id="experience" label="Experience (years)">
               <input
                 id="experience"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
                 name="experience"
                 value={formData.experience}
                 onChange={handleDigitsOnly}
+                inputMode="numeric"
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-            </div>
-
-            <div>
-              <label htmlFor="ctc_before" className="block text-sm font-medium text-gray-700 mb-1">
-                CTC Before (₹)
-              </label>
+            </Labeled>
+            <Labeled id="ctc_before" label="CTC Before (₹)">
               <input
                 id="ctc_before"
-                type="text"
-                inputMode="numeric"
-                pattern="[0-9]*"
                 name="ctc_before"
                 value={formData.ctc_before}
                 onChange={handleDigitsOnly}
+                inputMode="numeric"
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              <p className="text-xs text-gray-500 mt-1"></p>
-            </div>
+            </Labeled>
           </div>
 
-          <div>
-            <label htmlFor="ctc_expected" className="block text-sm font-medium text-gray-700 mb-1">
-              CTC Expected (₹)
-            </label>
+          <Labeled id="ctc_expected" label="CTC Expected (₹)">
             <input
               id="ctc_expected"
-              type="text"
-              inputMode="numeric"
-              pattern="[0-9]*"
               name="ctc_expected"
               value={formData.ctc_expected}
               onChange={handleDigitsOnly}
+              inputMode="numeric"
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-          </div>
+          </Labeled>
 
-          {/* Notes */}
-          {/* <div>
-            <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
-              Additional Notes
-            </label>
+          {/* Notes (optional) */}
+          {/* <Labeled id="notes" label="Additional Notes">
             <textarea
               id="notes"
               name="notes"
               rows={3}
-              placeholder="Key highlights, publications, notice period, etc."
               value={formData.notes}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+              placeholder="Key highlights, publications, notice period, etc."
             />
-          </div> */}
+          </Labeled> */}
 
           {/* Actions */}
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
@@ -413,7 +414,7 @@ export default function DocResume() {
               type="submit"
               className="flex-1 bg-blue-600 text-white py-3 rounded-xl hover:bg-blue-700 transition shadow"
             >
-              Submit Resume
+              {asEditor ? "Save Resume" : "Submit Resume"}
             </button>
             <button
               type="button"
@@ -422,9 +423,44 @@ export default function DocResume() {
             >
               Reset
             </button>
+            {asEditor && initialData && Object.keys(initialData).length > 0 && (
+              <button
+                type="button"
+                onClick={() => setMode("view")}
+                className="px-5 py-3 rounded-xl border border-gray-300 hover:bg-gray-50 transition"
+              >
+                Cancel
+              </button>
+            )}
           </div>
         </div>
       </form>
+    </div>
+  );
+}
+
+/* ---------- Small helpers ---------- */
+function Field({ label, value }) {
+  return (
+    <div>
+      <dt className="text-gray-500 text-sm">{label}</dt>
+      <dd className="font-medium">{value || "-"}</dd>
+    </div>
+  );
+}
+function Label({ children, htmlFor, required }) {
+  return (
+    <label htmlFor={htmlFor} className="block text-sm font-medium text-gray-700 mb-1">
+      {children} {required && <span className="text-red-500">*</span>}
+    </label>
+  );
+}
+function Labeled({ id, label, required, note, children }) {
+  return (
+    <div>
+      <Label htmlFor={id} required={required}>{label}</Label>
+      {children}
+      {note && <p className="text-xs text-gray-500 mt-1">{note}</p>}
     </div>
   );
 }

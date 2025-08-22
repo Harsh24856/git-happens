@@ -7,13 +7,6 @@ export default function Navbar({ user, setUser }) {
   const btnRef = useRef(null);
   const menuRef = useRef(null);
 
-  // EDIT THESE PATHS AS NEEDED
-  const PATHS = {
-    dashboard: "/dashboard",
-    editResume: "/chooseRole",      // or your resume editor route
-    applyStatus: "/applications",   // or your status page
-  };
-
   const handleSignOut = () => {
     setUser(null);
     navigate("/");
@@ -42,30 +35,45 @@ export default function Navbar({ user, setUser }) {
   }, [open]);
 
   return (
-    <nav className="flex justify-between items-center px-8 py-4 shadow-md bg-white sticky top-0 z-50">
-      {/* Brand */}
+    <nav className="grid grid-cols-3 items-center px-8 py-4 shadow-md bg-white sticky top-0 z-50">
+      {/* Brand (left) */}
       <p
         onClick={() => navigate("/")}
-        className="text-2xl font-bold text-blue-600 cursor-pointer select-none"
+        className="justify-self-start text-2xl font-bold text-blue-600 cursor-pointer select-none"
       >
         🩺 Med-Connect
       </p>
 
-      {/* Links */}
-      <ul className="hidden md:flex space-x-8 text-gray-700 font-medium">
+      {/* Centered links (middle) */}
+      <ul className="justify-self-center hidden md:flex space-x-8 text-gray-700 font-medium">
         <li
           className="hover:text-blue-600 cursor-pointer"
-          onClick={() => navigate("/chooseRole")}
+          onClick={() => navigate("/edit-resume")}
         >
           Resume
         </li>
-        <li className="hover:text-blue-600 cursor-pointer">Jobs</li>
-        <li className="hover:text-blue-600 cursor-pointer">Resources</li>
-        <li className="hover:text-blue-600 cursor-pointer">Messages</li>
+        <li
+          className="hover:text-blue-600 cursor-pointer"
+          onClick={() => navigate("/jobs")}
+        >
+          Jobs
+        </li>
+        <li
+          className="hover:text-blue-600 cursor-pointer"
+          onClick={() => navigate("/feed")}
+        >
+          Feed
+        </li>
+        <li
+          className="hover:text-blue-600 cursor-pointer"
+          onClick={() => navigate("/messages")}
+        >
+          Messages
+        </li>
       </ul>
 
-      {/* Right side */}
-      <div className="flex items-center space-x-4">
+      {/* Right side (profile / auth) */}
+      <div className="justify-self-end flex items-center space-x-4">
         {user ? (
           <div className="relative">
             <button
@@ -98,12 +106,12 @@ export default function Navbar({ user, setUser }) {
                 role="menu"
                 className="absolute right-0 mt-2 w-56 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden"
               >
-                {/* Dashboard */}
-                {/* <button
+                {/* Change Role */}
+                <button
                   role="menuitem"
                   onClick={() => {
                     setOpen(false);
-                    navigate(PATHS.dashboard);
+                    navigate("/chooseRole");
                   }}
                   className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
                 >
@@ -117,15 +125,15 @@ export default function Navbar({ user, setUser }) {
                   >
                     <path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3h8v6h-8zM3 21h8v-6H3z" />
                   </svg>
-                  Dashboard
-                </button> */}
+                  Change Role
+                </button>
 
                 {/* Edit Resume */}
                 <button
                   role="menuitem"
                   onClick={() => {
                     setOpen(false);
-                    navigate(PATHS.editResume);
+                    navigate("/edit-resume");
                   }}
                   className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
                 >
@@ -148,7 +156,7 @@ export default function Navbar({ user, setUser }) {
                   role="menuitem"
                   onClick={() => {
                     setOpen(false);
-                    navigate(PATHS.applyStatus);
+                    navigate("/applications"); // PATHS.applyStatus was commented out
                   }}
                   className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
                 >

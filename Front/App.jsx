@@ -10,38 +10,78 @@ import DocResume from "./Components/DocResume";
 import StaffResume from "./Components/StaffResume";
 import Hire from "./Components/Hire";
 import Dashboard from "./Components/Dashboard";
-
+import EditResume from "./Components/EditResume";
+import Feed from "./Components/Feed";
+import Apply from "./Components/Apply";
 
 
 export default function App() {
-  const [user, setUser] = useState(null); // track signed-in user
-  const [applyFor, setApplyFor] = useState(null);// ask wether to apply for doc or technical staff
+  const [user, setUser] = useState(null);            // track signed-in user
+  const [role, setRole] = useState(null);            // "doctor" | "staff"
+  const [resumes, setResumes] = useState({
+    doctor: null,
+    staff: null,
+  }); // store both variants separately
 
   return (
     <Router>
-      {/* Pass user + setUser to Navbar */}
       <Navbar user={user} setUser={setUser} />
 
       <Routes>
-        {/* Home Page (default route) */}
-        <Route 
-          path="/" 
+        {/* Home */}
+        <Route
+          path="/"
           element={
             <>
               <Content />
               <Role />
             </>
-          } 
+          }
         />
 
-        {/* Sign In Page */}
+        {/* Auth */}
         <Route path="/signin" element={<SignIn setUser={setUser} />} />
         <Route path="/signup" element={<SignUp setUser={setUser} />} />
-        <Route path="/chooseRole" element={<AskRole setApplyFor = {setApplyFor} />}/>
-        <Route path="/apply-doctor" element={<DocResume /> }/>
-        <Route path="/apply-staff" element={<StaffResume /> }/>
-        <Route path="/hire" element={<Hire />}/>
-        <Route path="/dashboard" element={<Dashboard />}/>
+
+        {/* Pick role (this component should call setRole("doctor" | "staff") */}
+        <Route
+          path="/chooseRole"
+          element={<AskRole role={role} setRole={setRole} />}
+        />
+
+        {/* Standalone apply pages (no editor behavior) */}
+        <Route path="/apply-doctor" element={<DocResume />} />
+        <Route path="/apply-staff" element={<StaffResume />} />
+
+        {/* Other pages */}
+        <Route path="/hire" element={<Hire user = {user} />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+
+        {/* Edit Resume (wrapper chooses Doc/Staff based on role) */}
+        <Route
+          path="/edit-resume"
+          element={
+            <EditResume
+              user={user}
+              role={role}
+              resumes={resumes}
+              setResumes={setResumes}
+            />
+          }
+        />
+        <Route
+          path="/feed"
+          element = {
+            <Feed />
+          }
+        />  
+        <Route
+          path="/apply"
+          element = {
+            <Apply />
+          }
+        />  
+        
       </Routes>
     </Router>
   );

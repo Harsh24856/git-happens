@@ -1,19 +1,36 @@
-import { useMemo, useState } from "react";
+// Components/StaffResume.jsx
+import { useEffect, useMemo, useState } from "react";
 
-export default function StaffResume() {
-  const [formData, setFormData] = useState({
-    name: "",
-    age: "",
-    graduation_college: "",
-    year_of_graduation: "",
-    work_experience: "",
-    previous_working_in: "",
-    previous_working_as: "", // we'll map this to staff roles
-    ctc_before: "",
-    ctc_expected: "",
-  });
+const EMPTY_STAFF = {
+  name: "",
+  age: "",
+  gender: "",
+  apply_for: "",
+  graduation_college: "",
+  year_of_graduation: "",
+  work_experience: "",
+  previous_working_in: "",
+  previous_working_as: "",
+  ctc_before: "",
+  ctc_expected: "",
+};
 
-  // --- Staff roles (same set as used earlier) ---
+export default function StaffResume({ initialData, onSave, asEditor = false }) {
+  const [mode, setMode] = useState("edit");
+  const [formData, setFormData] = useState(EMPTY_STAFF);
+
+  // If used as editor, show view when data exists; otherwise start in edit with empty form
+  useEffect(() => {
+    if (!asEditor) return;
+    if (initialData && Object.keys(initialData).length) {
+      setMode("view");
+    } else {
+      setFormData({ ...EMPTY_STAFF });
+      setMode("edit");
+    }
+  }, [asEditor, initialData]);
+
+  // --- Staff roles (unchanged) ---
   const staffRoles = [
     "Registered Nurse",
     "ICU Nurse",
@@ -51,12 +68,13 @@ export default function StaffResume() {
     setFormData((prev) => ({ ...prev, [name]: cleaned }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
 
     const required = [
       "name",
       "age",
+      "gender",
       "graduation_college",
       "year_of_graduation",
       "previous_working_as",
@@ -85,35 +103,76 @@ export default function StaffResume() {
       ...formData,
       age: ageNum,
       year_of_graduation: gradYear,
-      work_experience: formData.work_experience ? Number(formData.work_experience) : null,
+      work_experience: formData.work_experience
+        ? Number(formData.work_experience)
+        : null,
       ctc_before: formData.ctc_before ? Number(formData.ctc_before) : null,
       ctc_expected: formData.ctc_expected ? Number(formData.ctc_expected) : null,
     };
 
-    console.log("Submitted Staff Resume:", payload);
-
-    // Example POST
-    // await fetch('/api/resume/staff', {
-    //   method: 'POST',
-    //   headers: { 'Content-Type': 'application/json' },
-    //   body: JSON.stringify(payload)
-    // });
+    if (asEditor && onSave) {
+      onSave(payload); // updates parent (resumes.staff)
+      setMode("view");
+    } else {
+      // standalone apply-staff flow
+      console.log("Submitted Staff Resume:", payload);
+      alert("Staff resume submitted.");
+    }
   };
 
-  const resetForm = () =>
-    setFormData({
-      name: "",
-      age: "",
-      apply_for: "",
-      graduation_college: "",
-      year_of_graduation: "",
-      work_experience: "",
-      previous_working_in: "",
-      previous_working_as: "",
-      ctc_before: "",
-      ctc_expected: "",
-    });
+  const startEdit = () => {
+    setFormData(
+      initialData && Object.keys(initialData).length
+        ? { ...initialData }
+        : { ...EMPTY_STAFF }
+    );
+    setMode("edit");
+  };
 
+  const resetForm = () => setFormData({ ...EMPTY_STAFF });
+
+  // ---------- VIEW MODE (editor only) ----------
+  if (asEditor && mode === "view") {
+    const r = initialData || {};
+    return (
+      <div className="min-h-screen bg-gray-50 flex justify-center items-start py-12 px-4">
+        <div className="w-full max-w-3xl bg-white rounded-2xl shadow-lg border border-green-100 overflow-hidden">
+          <div className="bg-green-50 px-6 py-5 border-b border-green-100">
+            <h2 className="text-2xl font-semibold text-green-700 text-center">
+              Technical Staff Resume
+            </h2>
+          </div>
+
+          <div className="p-6 space-y-6">
+            <dl className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Field label="Full Name" value={r.name} />
+              <Field label="Age" value={r.age} />
+              <Field label="Gender" value={r.gender} />
+              <Field label="Apply For Role" value={r.apply_for} />
+              <Field label="Graduation College" value={r.graduation_college} />
+              <Field label="Year of Graduation" value={r.year_of_graduation} />
+              <Field label="Work Experience (years)" value={r.work_experience} />
+              <Field label="Previous Working In" value={r.previous_working_in} />
+              <Field label="Previous Working As" value={r.previous_working_as} />
+              <Field label="CTC Before (₹)" value={r.ctc_before} />
+              <Field label="CTC Expected (₹)" value={r.ctc_expected} />
+            </dl>
+
+            <div className="flex justify-end">
+              <button
+                onClick={startEdit}
+                className="px-5 py-2.5 rounded-xl bg-green-600 text-white hover:bg-green-700"
+              >
+                Edit Resume
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ---------- EDIT MODE (shared by editor + standalone) ----------
   return (
     <div className="min-h-screen bg-gray-50 flex justify-center items-start py-12 px-4">
       <form
@@ -122,14 +181,15 @@ export default function StaffResume() {
       >
         {/* Header */}
         <div className="bg-green-50 px-6 py-5 border-b border-green-100">
-          <h2 className="text-2xl font-semibold text-green-700 text-center">Technical Staff Resume</h2>
+          <h2 className="text-2xl font-semibold text-green-700 text-center">
+            Technical Staff Resume
+          </h2>
         </div>
 
         <div className="p-6 space-y-6">
           {/* Name and Age */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">Full Name <span className="text-red-500">*</span></label>
+            <Labeled id="name" label="Full Name" required>
               <input
                 id="name"
                 type="text"
@@ -139,9 +199,9 @@ export default function StaffResume() {
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
                 required
               />
-            </div>
-            <div>
-              <label htmlFor="age" className="block text-sm font-medium text-gray-700 mb-1">Age <span className="text-red-500">*</span></label>
+            </Labeled>
+
+            <Labeled id="age" label="Age" required note="Digits only (18–70).">
               <input
                 id="age"
                 type="text"
@@ -153,14 +213,29 @@ export default function StaffResume() {
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
                 required
               />
-              <p className="text-xs text-gray-500 mt-1">Digits only (18–70).</p>
-            </div>
+            </Labeled>
           </div>
-          
-          {/* Graduation college */}
+
+          {/* Gender (new dropdown) */}
+          <Labeled id="gender" label="Gender" required>
+            <select
+              id="gender"
+              name="gender"
+              value={formData.gender}
+              onChange={handleChange}
+              className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+              required
+            >
+              <option value="">Select Gender</option>
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </Labeled>
+
+          {/* Apply For Role + Graduation college */}
           <div>
-            <div>
-              <label htmlFor="apply_for" className="block text-sm font-medium text-gray-700 mb-1">Apply For Role <span className="text-red-500">*</span></label>
+            <Labeled id="apply_for" label="Apply For Role" required>
               <input
                 id="apply_for"
                 list="staffRoles"
@@ -175,22 +250,32 @@ export default function StaffResume() {
                   <option key={r} value={r} />
                 ))}
               </datalist>
-            </div>
-            <label htmlFor="graduation_college" className="block text-sm font-medium text-gray-700 mb-1">Graduation College <span className="text-red-500">*</span></label>
-            <input
+            </Labeled>
+
+            <Labeled
               id="graduation_college"
-              type="text"
-              name="graduation_college"
-              value={formData.graduation_college}
-              onChange={handleChange}
-              className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+              label="Graduation College"
               required
-            />
+            >
+              <input
+                id="graduation_college"
+                type="text"
+                name="graduation_college"
+                value={formData.graduation_college}
+                onChange={handleChange}
+                className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
+                required
+              />
+            </Labeled>
           </div>
 
           {/* Year of Graduation */}
-          <div>
-            <label htmlFor="year_of_graduation" className="block text-sm font-medium text-gray-700 mb-1">Year of Graduation <span className="text-red-500">*</span></label>
+          <Labeled
+            id="year_of_graduation"
+            label="Year of Graduation"
+            required
+            note={`Between 1970 and ${currentYear}.`}
+          >
             <input
               id="year_of_graduation"
               type="text"
@@ -202,12 +287,10 @@ export default function StaffResume() {
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
               required
             />
-            <p className="text-xs text-gray-500 mt-1">Between 1970 and {currentYear}.</p>
-          </div>
+          </Labeled>
 
           {/* Work Experience */}
-          <div>
-            <label htmlFor="work_experience" className="block text-sm font-medium text-gray-700 mb-1">Work Experience (years)</label>
+          <Labeled id="work_experience" label="Work Experience (years)">
             <input
               id="work_experience"
               type="text"
@@ -218,12 +301,11 @@ export default function StaffResume() {
               onChange={handleDigitsOnly}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
             />
-          </div>
+          </Labeled>
 
           {/* Previous working in + Role (from staffRoles) */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label htmlFor="previous_working_in" className="block text-sm font-medium text-gray-700 mb-1">Previous Working In</label>
+            <Labeled id="previous_working_in" label="Previous Working In">
               <input
                 id="previous_working_in"
                 type="text"
@@ -232,10 +314,13 @@ export default function StaffResume() {
                 onChange={handleChange}
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
               />
-            </div>
+            </Labeled>
 
-            <div>
-              <label htmlFor="previous_working_as" className="block text-sm font-medium text-gray-700 mb-1">Previous Working As <span className="text-red-500">*</span></label>
+            <Labeled
+              id="previous_working_as"
+              label="Previous Working As"
+              required
+            >
               <input
                 id="previous_working_as"
                 list="staffRoles"
@@ -250,13 +335,12 @@ export default function StaffResume() {
                   <option key={r} value={r} />
                 ))}
               </datalist>
-            </div>
+            </Labeled>
           </div>
 
           {/* CTC fields */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label htmlFor="ctc_before" className="block text-sm font-medium text-gray-700 mb-1">CTC Before (₹)</label>
+            <Labeled id="ctc_before" label="CTC Before (₹)">
               <input
                 id="ctc_before"
                 type="text"
@@ -267,11 +351,12 @@ export default function StaffResume() {
                 onChange={handleDigitsOnly}
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
               />
-              <p className="text-xs text-gray-500 mt-1">Digits only. Example: 360000 for ₹3 LPM.</p>
-            </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Digits only. Example: 360000 for ₹3 LPA.
+              </p>
+            </Labeled>
 
-            <div>
-              <label htmlFor="ctc_expected" className="block text-sm font-medium text-gray-700 mb-1">CTC Expected (₹)</label>
+            <Labeled id="ctc_expected" label="CTC Expected (₹)">
               <input
                 id="ctc_expected"
                 type="text"
@@ -282,7 +367,7 @@ export default function StaffResume() {
                 onChange={handleDigitsOnly}
                 className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500"
               />
-            </div>
+            </Labeled>
           </div>
 
           {/* Actions */}
@@ -291,18 +376,62 @@ export default function StaffResume() {
               type="submit"
               className="flex-1 bg-green-600 text-white py-3 rounded-xl hover:bg-green-700 transition shadow"
             >
-              Submit Resume
+              {asEditor ? "Save Resume" : "Submit Resume"}
             </button>
-            <button
-              type="button"
-              onClick={resetForm}
-              className="px-5 py-3 rounded-xl border border-gray-300 hover:bg-gray-50 transition"
-            >
-              Reset
-            </button>
+
+            {!asEditor && (
+              <button
+                type="button"
+                onClick={resetForm}
+                className="px-5 py-3 rounded-xl border border-gray-300 hover:bg-gray-50 transition"
+              >
+                Reset
+              </button>
+            )}
+
+            {asEditor && initialData && Object.keys(initialData).length > 0 && (
+              <button
+                type="button"
+                onClick={() => setMode("view")}
+                className="px-5 py-3 rounded-xl border border-gray-300 hover:bg-gray-50 transition"
+              >
+                Cancel
+              </button>
+            )}
           </div>
         </div>
       </form>
+    </div>
+  );
+}
+
+/* ---------- Small helpers ---------- */
+function Field({ label, value }) {
+  return (
+    <div>
+      <dt className="text-gray-500 text-sm">{label}</dt>
+      <dd className="font-medium">{value || "-"}</dd>
+    </div>
+  );
+}
+function Label({ children, htmlFor, required }) {
+  return (
+    <label
+      htmlFor={htmlFor}
+      className="block text-sm font-medium text-gray-700 mb-1"
+    >
+      {children} {required && <span className="text-red-500">*</span>}
+    </label>
+  );
+}
+function Labeled({ id, label, required, note, children }) {
+  return (
+    <div>
+      <Label htmlFor={id} required={required}>
+        {label}
+      </Label>
+      {children}
+      {note && <p className="text-xs text-gray-500 mt-1">{note}</p>}
     </div>
   );
 }

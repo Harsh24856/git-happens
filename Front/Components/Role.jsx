@@ -40,7 +40,7 @@ export default function Role() {
             Search and apply for opportunities across hospitals, clinics, and research institutions. 
             Build your profile and grow your medical career.
           </p>
-          <button className="mt-20 px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition">
+          <button onClick= {()=> navigate("/apply")}className="mt-20 px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition">
             Apply Today!
           </button>
         </div>
