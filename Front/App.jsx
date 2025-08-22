@@ -5,10 +5,17 @@ import Role from "./Components/Role";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import SignIn from "./Components/SignIn";
 import SignUp from "./Components/SignUp";
+import AskRole from "./Components/AskRole";
+import DocResume from "./Components/DocResume";
+import StaffResume from "./Components/StaffResume";
+import Hire from "./Components/Hire";
+import Dashboard from "./Components/Dashboard";
+
 
 
 export default function App() {
   const [user, setUser] = useState(null); // track signed-in user
+  const [applyFor, setApplyFor] = useState(null);// ask wether to apply for doc or technical staff
 
   return (
     <Router>
@@ -30,7 +37,11 @@ export default function App() {
         {/* Sign In Page */}
         <Route path="/signin" element={<SignIn setUser={setUser} />} />
         <Route path="/signup" element={<SignUp setUser={setUser} />} />
-        {/* <Route path="/addResume" element={<Resume />} /> */}
+        <Route path="/chooseRole" element={<AskRole setApplyFor = {setApplyFor} />}/>
+        <Route path="/apply-doctor" element={<DocResume /> }/>
+        <Route path="/apply-staff" element={<StaffResume /> }/>
+        <Route path="/hire" element={<Hire />}/>
+        <Route path="/dashboard" element={<Dashboard />}/>
       </Routes>
     </Router>
   );

@@ -1,4 +1,6 @@
+import {useNavigate} from "react-router-dom"
 export default function Role() {
+  const navigate = useNavigate();
   return (
     <div className="flex flex-col md:flex-row justify-center items-center gap-8 py-16 bg-gray-50">
 
@@ -17,7 +19,7 @@ export default function Role() {
             Find the right medical professionals faster. Post jobs, review applications, 
             and connect with top talent in the healthcare industry.
           </p>
-          <button className="mt-20 px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
+          <button onClick={() => navigate("/hire")} className="mt-20 px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
             Hire Today!
           </button>
         </div>
