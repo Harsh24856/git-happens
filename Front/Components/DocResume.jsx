@@ -16,20 +16,25 @@ const EMPTY_DOC = {
   notes: "",
 };
 
-export default function DocResume({ initialData, onSave, asEditor = false }) {
+export default function DocResume({ initialData, onSave, asEditor = false, forceEdit }) {
   const [mode, setMode] = useState("edit");
   const [formData, setFormData] = useState(EMPTY_DOC);
 
   // If used as editor, show view when data exists; otherwise start in edit with empty form
   useEffect(() => {
     if (!asEditor) return;
+      if (forceEdit) {
+    setMode("edit");   // 👈 directly open in edit mode
+    setFormData(initialData || { ...EMPTY_DOC });
+    return;
+  }
     if (initialData && Object.keys(initialData).length) {
       setMode("view");
     } else {
       setFormData({ ...EMPTY_DOC });
       setMode("edit");
     }
-  }, [asEditor, initialData]);
+  }, [asEditor, initialData, forceEdit]);
 
   // --- Specialities (full list) ---
   const specialities = [

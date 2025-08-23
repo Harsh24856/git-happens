@@ -100,109 +100,131 @@ export default function Navbar({ user, setUser }) {
             </button>
 
             {open && (
-              <div
-                id="profile-menu"
-                ref={menuRef}
-                role="menu"
-                className="absolute right-0 mt-2 w-56 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden"
-              >
-                {/* Change Role */}
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/chooseRole");
-                  }}
-                  className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-4 h-4 text-gray-600"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3h8v6h-8zM3 21h8v-6H3z" />
-                  </svg>
-                  Change Role
-                </button>
+  <div
+    id="profile-menu"
+    ref={menuRef}
+    role="menu"
+    className="absolute right-0 mt-2 w-56 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden"
+  >
+    {/* Dashboard */}
+    <button
+      role="menuitem"
+      onClick={() => {
+        setOpen(false);
+        navigate("/user-dashboard");
+      }}
+      className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-4 h-4 text-gray-600"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3h8v6h-8zM3 21h8v-6H3z" />
+      </svg>
+      Dashboard
+    </button>
 
-                {/* Edit Resume */}
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/edit-resume");
-                  }}
-                  className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-4 h-4 text-gray-600"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
-                  </svg>
-                  Edit Resume
-                </button>
+    {/* Change Role */}
+    <button
+      role="menuitem"
+      onClick={() => {
+        setOpen(false);
+        navigate("/chooseRole");
+      }}
+      className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-4 h-4 text-gray-600"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3h8v6h-8zM3 21h8v-6H3z" />
+      </svg>
+      Change Role
+    </button>
 
-                {/* Apply Status */}
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/applications"); // PATHS.applyStatus was commented out
-                  }}
-                  className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-4 h-4 text-gray-600"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M3 7h18" />
-                    <path d="M3 12h18" />
-                    <path d="M3 17h18" />
-                    <path d="M7 7v10" />
-                  </svg>
-                  Apply Status
-                </button>
+    {/* Edit Resume */}
+    <button
+      role="menuitem"
+      onClick={() => {
+        setOpen(false);
+        navigate("/edit-resume");
+      }}
+      className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-4 h-4 text-gray-600"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path d="M12 20h9" />
+        <path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
+      </svg>
+      Edit Resume
+    </button>
 
-                <div className="h-px bg-gray-200" />
+    {/* Apply Status */}
+    <button
+      role="menuitem"
+      onClick={() => {
+        setOpen(false);
+        navigate("/applications");
+      }}
+      className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-4 h-4 text-gray-600"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path d="M3 7h18" />
+        <path d="M3 12h18" />
+        <path d="M3 17h18" />
+        <path d="M7 7v10" />
+      </svg>
+      Apply Status
+    </button>
 
-                {/* Log Out */}
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    handleSignOut();
-                  }}
-                  className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-4 h-4"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                    <path d="M16 17l5-5-5-5" />
-                    <path d="M21 12H9" />
-                  </svg>
-                  Log Out
-                </button>
-              </div>
-            )}
+    <div className="h-px bg-gray-200" />
+
+    {/* Log Out */}
+    <button
+      role="menuitem"
+      onClick={() => {
+        setOpen(false);
+        handleSignOut();
+      }}
+      className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        className="w-4 h-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+        <path d="M16 17l5-5-5-5" />
+        <path d="M21 12H9" />
+      </svg>
+      Log Out
+    </button>
+  </div>
+)}
           </div>
         ) : (
           <button

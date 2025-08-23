@@ -2,8 +2,12 @@
 import { Navigate } from "react-router-dom";
 import DocResume from "./DocResume";
 import StaffResume from "./StaffResume";
+import { useLocation } from "react-router-dom";
 
 export default function EditResume({ user, role, resumes, setResumes }) {
+
+  const location = useLocation();
+  const forceEdit = location.state?.forceEdit || false;
   // --- Guards INSIDE the page (your chosen approach) ---
   if (!user) return <Navigate to="/signin" replace />;
   if (!role) return <Navigate to="/chooseRole" replace />;
@@ -23,7 +27,8 @@ export default function EditResume({ user, role, resumes, setResumes }) {
       <DocResume
         initialData={resumes?.doctor || null} // prefill if present
         onSave={saveDoctor}                   // bubble saved doc resume up
-        asEditor                              // enables view/edit behavior
+        asEditor
+        forceEdit={forceEdit}                               // enables view/edit behavior
       />
     );
   }
@@ -34,6 +39,7 @@ export default function EditResume({ user, role, resumes, setResumes }) {
         initialData={resumes?.staff || null}
         onSave={saveStaff}
         asEditor
+        forceEdit={forceEdit} 
       />
     );
   }

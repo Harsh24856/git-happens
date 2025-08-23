@@ -259,7 +259,6 @@ export default function Hire({user}) {
               id="hospital_name"
               type="text"
               name="hospital_name"
-              placeholder="e.g., City Care Hospital"
               value={formData.hospital_name}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -326,7 +325,6 @@ export default function Hire({user}) {
               id="experience_required"
               type="text"
               name="experience_required"
-              placeholder="e.g. 2-5 years"
               value={formData.experience_required}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -365,7 +363,6 @@ export default function Hire({user}) {
               pattern="[0-9]*"
               type="text"
               name="offered_ctc"
-              placeholder="e.g. 1200000"
               value={formData.offered_ctc}
               onChange={handleNumberChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -384,7 +381,6 @@ export default function Hire({user}) {
               pattern="[0-9]*"
               type="text"
               name="vacancies"
-              placeholder="e.g. 3"
               value={formData.vacancies}
               onChange={handleNumberChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -421,7 +417,6 @@ export default function Hire({user}) {
               id="location"
               type="text"
               name="location"
-              placeholder="e.g. Delhi, India"
               value={formData.location}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -438,7 +433,6 @@ export default function Hire({user}) {
               id="working_hours"
               type="text"
               name="working_hours"
-              placeholder="e.g. 9:00 AM – 6:00 PM"
               value={formData.working_hours}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -446,7 +440,7 @@ export default function Hire({user}) {
           </div>
 
           {/* Notes */}
-          <div className="md:col-span-2">
+          {/* <div className="md:col-span-2">
             <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-1">
               Additional Notes
             </label>
@@ -459,7 +453,7 @@ export default function Hire({user}) {
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
-          </div>
+          </div> */}
 
           {/* Actions */}
           <div className="md:col-span-2 flex flex-col sm:flex-row gap-3 pt-2">
@@ -480,10 +474,6 @@ export default function Hire({user}) {
         </form>
       </div>
 
-      {/* Subtle footer */}
-      <p className="text-center text-xs text-gray-500 mt-4">
-        Tip: Convert this into a modal or stepper later if you expect many entries.
-      </p>
     </div>
   );
 }

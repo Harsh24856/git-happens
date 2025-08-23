@@ -9,10 +9,11 @@ import AskRole from "./Components/AskRole";
 import DocResume from "./Components/DocResume";
 import StaffResume from "./Components/StaffResume";
 import Hire from "./Components/Hire";
-import Dashboard from "./Components/Dashboard";
 import EditResume from "./Components/EditResume";
 import Feed from "./Components/Feed";
 import Apply from "./Components/Apply";
+import UserDashboard from "./Components/UserDashboard";
+import HospitalDashboard from "./Components/HospitalDashboard";
 
 
 export default function App() {
@@ -55,7 +56,6 @@ export default function App() {
 
         {/* Other pages */}
         <Route path="/hire" element={<Hire user = {user} />} />
-        <Route path="/dashboard" element={<Dashboard />} />
 
         {/* Edit Resume (wrapper chooses Doc/Staff based on role) */}
         <Route
@@ -81,8 +81,19 @@ export default function App() {
             <Apply />
           }
         />  
-        
-      </Routes>
+      <Route
+          path="/user-dashboard"
+          element = {
+            <UserDashboard user = {user} role = {role} resumes = {resumes} />
+          }
+        />
+      <Route
+          path="/hosp-dashboard"
+          element = {
+            <HospitalDashboard />
+          }  
+      />    
+      </Routes>  
     </Router>
   );
 }

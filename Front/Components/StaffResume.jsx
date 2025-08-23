@@ -15,7 +15,7 @@ const EMPTY_STAFF = {
   ctc_expected: "",
 };
 
-export default function StaffResume({ initialData, onSave, asEditor = false }) {
+export default function StaffResume({ initialData, onSave, asEditor = false, forceEdit }) {
   const [mode, setMode] = useState("edit");
   const [formData, setFormData] = useState(EMPTY_STAFF);
 
@@ -28,7 +28,7 @@ export default function StaffResume({ initialData, onSave, asEditor = false }) {
       setFormData({ ...EMPTY_STAFF });
       setMode("edit");
     }
-  }, [asEditor, initialData]);
+  }, [asEditor, initialData, forceEdit]);
 
   // --- Staff roles (unchanged) ---
   const staffRoles = [
