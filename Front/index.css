@@ -97,13 +97,30 @@ body {
 }
 
 .Admin {
-  background-image: url('/images/admin-bg.jpg');
+  background-image: url('/images/admin-bg.png');
+  background-repeat: no-repeat;
+  background-size: cover;       /* or contain */
+  background-position: center;
+  background-color: transparent; /* ensure no solid bg */
+  min-height: 300px;            /* make sure element has height so background shows */
 }
 
 .Apply {
-  background-image: url('/images/apply-bg.jpeg');
+  background-image: url('/images/doc-bg.jpg');
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-color: transparent;
+  min-height: 300px;
 }
 
+body {
+  background: white; /* or desired color */
+}
+
+.Admin, .Apply {
+  background-color: transparent; /* let image show on the desired color */
+}
 /* Optional overlay
 .Admin::before, .Apply::before {
   content: '';

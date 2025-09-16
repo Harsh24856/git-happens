@@ -41,7 +41,7 @@ export default function Navbar({ user, setUser }) {
         onClick={() => navigate("/")}
         className="justify-self-start text-2xl font-bold text-blue-600 cursor-pointer select-none"
       >
-        🩺 Med-Connect
+        🩺 Maatri Care
       </p>
 
       {/* Centered links (middle) */}
@@ -128,27 +128,6 @@ export default function Navbar({ user, setUser }) {
       Dashboard
     </button>
 
-    {/* Change Role */}
-    <button
-      role="menuitem"
-      onClick={() => {
-        setOpen(false);
-        navigate("/chooseRole");
-      }}
-      className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
-    >
-      <svg
-        xmlns="http://www.w3.org/2000/svg"
-        className="w-4 h-4 text-gray-600"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-      >
-        <path d="M3 13h8V3H3zM13 21h8v-8h-8zM13 3h8v6h-8zM3 21h8v-6H3z" />
-      </svg>
-      Change Role
-    </button>
 
     {/* Edit Resume */}
     <button

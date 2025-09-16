@@ -8,7 +8,7 @@ import SignUp from "./Components/SignUp";
 import AskRole from "./Components/AskRole";
 import DocResume from "./Components/DocResume";
 import StaffResume from "./Components/StaffResume";
-import Hire from "./Components/Hire";
+import PrePeg from "./Components/PrePeg";
 import EditResume from "./Components/EditResume";
 import Feed from "./Components/Feed";
 import Apply from "./Components/Apply";
@@ -55,7 +55,7 @@ export default function App() {
         <Route path="/apply-staff" element={<StaffResume />} />
 
         {/* Other pages */}
-        <Route path="/hire" element={<Hire user = {user} />} />
+        <Route path="/pre-peg" element={<PrePeg user = {user} />} />
 
         {/* Edit Resume (wrapper chooses Doc/Staff based on role) */}
         <Route
