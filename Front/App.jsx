@@ -14,6 +14,7 @@ import Feed from "./Components/Feed";
 import Apply from "./Components/Apply";
 import UserDashboard from "./Components/UserDashboard";
 import HospitalDashboard from "./Components/HospitalDashboard";
+import PrePegOp from "./Components/PrePegOp";
 
 
 export default function App() {
@@ -92,7 +93,13 @@ export default function App() {
           element = {
             <HospitalDashboard />
           }  
-      />    
+      />
+      <Route
+          path="/pre-peg-op"
+          element = {
+            <PrePegOp />
+          }
+      />        
       </Routes>  
     </Router>
   );
