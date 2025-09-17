@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 
 export default function PrePeg({ user }) {
   if (!user) return <Navigate to="/signin" replace />;
+
+  const navigate = useNavigate();
 
   const [formData, setFormData] = useState({
     name: "",
@@ -10,64 +12,14 @@ export default function PrePeg({ user }) {
     past_pregnancy_count: "",
     blood_group_mother: "",
     blood_group_father: "",
-    medical_bg_mother: "None",   // new
-    medical_bg_father: "None",   // new
-    date_of_first_pregnancy: "",
+    medical_bg_mother: "None",
+    medical_bg_father: "None",
+    years_since_last_pregnancy: "",
     delivery_type: "",
     haemoglobin: "",
   });
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleNumberChange = (e) => {
-    const { name, value } = e.target;
-    const cleaned = value.replace(/\D/g, ""); // digits only
-    setFormData((prev) => ({ ...prev, [name]: cleaned }));
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-
-    const required = ["name", "age", "blood_group_mother", "blood_group_father"];
-    const missing = required.filter((k) => !formData[k]?.trim());
-    if (missing.length) {
-      alert(`Please complete: ${missing.join(", ")}`);
-      return;
-    }
-
-    console.log("Pre-pregnancy form submitted:", formData);
-
-    // TODO: connect to backend
-    // try {
-    //   const res = await fetch("/api/pre-pregnancy", {
-    //     method: "POST",
-    //     headers: { "Content-Type": "application/json" },
-    //     body: JSON.stringify(formData),
-    //   });
-    //   if (!res.ok) throw new Error("Failed to submit");
-    //   alert("Data submitted successfully.");
-    // } catch (err) {
-    //   console.error(err);
-    //   alert("Something went wrong. Please try again.");
-    // }
-  };
-
-  const resetForm = () =>
-    setFormData({
-      name: "",
-      age: "",
-      past_pregnancy_count: "",
-      blood_group_mother: "",
-      blood_group_father: "",
-      medical_bg_mother: "None",
-      medical_bg_father: "None",
-      date_of_first_pregnancy: "",
-      delivery_type: "",
-      haemoglobin: "",
-    });
+  const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
   const medicalOptions = [
     "None",
@@ -83,6 +35,62 @@ export default function PrePeg({ user }) {
     "Mental Health Condition",
     "Other Chronic Illness",
   ];
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleNumberChange = (e) => {
+    const { name, value } = e.target;
+    const cleaned = value.replace(/\D/g, ""); // allow only digits
+    setFormData((prev) => ({ ...prev, [name]: cleaned }));
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    // require every field
+    const required = Object.keys(formData);
+    const missing = required.filter((k) => !formData[k]?.toString().trim());
+    if (missing.length) {
+      alert(`Please complete: ${missing.join(", ")}`);
+      return;
+    }
+
+    console.log("Pre-pregnancy form submitted:", formData);
+
+    // TODO: send data to backend API
+    // try {
+    //   const res = await fetch("/api/pre-pregnancy", {
+    //     method: "POST",
+    //     headers: { "Content-Type": "application/json" },
+    //     body: JSON.stringify(formData),
+    //   });
+    //   if (!res.ok) throw new Error("Failed to submit");
+    //   alert("Data submitted successfully.");
+    // } catch (err) {
+    //   console.error(err);
+    //   alert("Something went wrong. Please try again.");
+    //   return;
+    // }
+
+    navigate("/pre-peg-op");
+  };
+
+  const resetForm = () =>
+    setFormData({
+      name: "",
+      age: "",
+      past_pregnancy_count: "",
+      blood_group_mother: "",
+      blood_group_father: "",
+      medical_bg_mother: "None",
+      medical_bg_father: "None",
+      years_since_last_pregnancy: "",
+      delivery_type: "",
+      haemoglobin: "",
+    });
 
   return (
     <div className="max-w-4xl mx-auto p-6">
@@ -102,11 +110,8 @@ export default function PrePeg({ user }) {
         >
           {/* Name */}
           <div>
-            <label
-              htmlFor="name"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Name <span className="text-red-500">*</span>
+            <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+              Name
             </label>
             <input
               id="name"
@@ -121,11 +126,8 @@ export default function PrePeg({ user }) {
 
           {/* Age */}
           <div>
-            <label
-              htmlFor="age"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Age <span className="text-red-500">*</span>
+            <label htmlFor="age" className="block text-sm font-medium text-gray-700 mb-1">
+              Age
             </label>
             <input
               id="age"
@@ -140,10 +142,7 @@ export default function PrePeg({ user }) {
 
           {/* Past Pregnancy Count */}
           <div>
-            <label
-              htmlFor="past_pregnancy_count"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="past_pregnancy_count" className="block text-sm font-medium text-gray-700 mb-1">
               Past Pregnancy Count
             </label>
             <input
@@ -153,55 +152,57 @@ export default function PrePeg({ user }) {
               value={formData.past_pregnancy_count}
               onChange={handleNumberChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+              required
             />
           </div>
 
           {/* Blood Group (Mother) */}
           <div>
-            <label
-              htmlFor="blood_group_mother"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Blood Group (Mother) <span className="text-red-500">*</span>
+            <label htmlFor="blood_group_mother" className="block text-sm font-medium text-gray-700 mb-1">
+              Blood Group (Mother)
             </label>
-            <input
+            <select
               id="blood_group_mother"
-              type="text"
               name="blood_group_mother"
               value={formData.blood_group_mother}
               onChange={handleChange}
-              placeholder="e.g., A+, O-"
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
               required
-            />
+            >
+              <option value="">Select</option>
+              {bloodGroups.map((bg) => (
+                <option key={bg} value={bg}>
+                  {bg}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Blood Group (Father) */}
           <div>
-            <label
-              htmlFor="blood_group_father"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Blood Group (Father) <span className="text-red-500">*</span>
+            <label htmlFor="blood_group_father" className="block text-sm font-medium text-gray-700 mb-1">
+              Blood Group (Father)
             </label>
-            <input
+            <select
               id="blood_group_father"
-              type="text"
               name="blood_group_father"
               value={formData.blood_group_father}
               onChange={handleChange}
-              placeholder="e.g., A+, O-"
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
               required
-            />
+            >
+              <option value="">Select</option>
+              {bloodGroups.map((bg) => (
+                <option key={bg} value={bg}>
+                  {bg}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Medical Background (Mother) */}
           <div>
-            <label
-              htmlFor="medical_bg_mother"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="medical_bg_mother" className="block text-sm font-medium text-gray-700 mb-1">
               Medical Background (Mother)
             </label>
             <select
@@ -210,6 +211,7 @@ export default function PrePeg({ user }) {
               value={formData.medical_bg_mother}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+              required
             >
               {medicalOptions.map((opt, idx) => (
                 <option key={idx} value={opt}>
@@ -221,10 +223,7 @@ export default function PrePeg({ user }) {
 
           {/* Medical Background (Father) */}
           <div>
-            <label
-              htmlFor="medical_bg_father"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="medical_bg_father" className="block text-sm font-medium text-gray-700 mb-1">
               Medical Background (Father)
             </label>
             <select
@@ -233,6 +232,7 @@ export default function PrePeg({ user }) {
               value={formData.medical_bg_father}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+              required
             >
               {medicalOptions.map((opt, idx) => (
                 <option key={idx} value={opt}>
@@ -242,30 +242,25 @@ export default function PrePeg({ user }) {
             </select>
           </div>
 
-          {/* Date of First Pregnancy */}
+          {/* Years Since Last Pregnancy */}
           <div>
-            <label
-              htmlFor="date_of_first_pregnancy"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
-              Date of First Pregnancy
+            <label htmlFor="years_since_last_pregnancy" className="block text-sm font-medium text-gray-700 mb-1">
+              Years Since Last Pregnancy
             </label>
             <input
-              id="date_of_first_pregnancy"
-              type="date"
-              name="date_of_first_pregnancy"
-              value={formData.date_of_first_pregnancy}
-              onChange={handleChange}
+              id="years_since_last_pregnancy"
+              type="number"
+              name="years_since_last_pregnancy"
+              value={formData.years_since_last_pregnancy}
+              onChange={handleNumberChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+              required
             />
           </div>
 
           {/* Delivery Type */}
           <div>
-            <label
-              htmlFor="delivery_type"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="delivery_type" className="block text-sm font-medium text-gray-700 mb-1">
               Delivery Type
             </label>
             <select
@@ -274,6 +269,7 @@ export default function PrePeg({ user }) {
               value={formData.delivery_type}
               onChange={handleChange}
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+              required
             >
               <option value="">Select Type</option>
               <option value="Normal">Normal</option>
@@ -284,10 +280,7 @@ export default function PrePeg({ user }) {
 
           {/* Haemoglobin */}
           <div>
-            <label
-              htmlFor="haemoglobin"
-              className="block text-sm font-medium text-gray-700 mb-1"
-            >
+            <label htmlFor="haemoglobin" className="block text-sm font-medium text-gray-700 mb-1">
               Haemoglobin (g/dL)
             </label>
             <input
@@ -298,6 +291,7 @@ export default function PrePeg({ user }) {
               onChange={handleNumberChange}
               placeholder="e.g., 12"
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500"
+              required
             />
           </div>
 

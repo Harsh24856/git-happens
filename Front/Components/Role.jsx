@@ -7,7 +7,7 @@ export default function Role() {
       {/* Admin Card */}
       <div className="
                    w-100 h-96 relative bg-white border border-gray-200 rounded-2xl shadow-md p-8 max-w-md text-center hover:shadow-lg transition 
-                   bg-[url('/images/admin-bg.png')] 
+                   bg-[url('/images/5.svg')] 
                    bg-[length:100%_auto] bg-no-repeat bg-top text-white">
 
 
@@ -27,7 +27,7 @@ export default function Role() {
 
       {/* Apply Card */}
        <div className="w-100 h-96 relative bg-white border border-gray-200 rounded-2xl shadow-md p-8 max-w-md text-center hover:shadow-lg transition 
-                bg-[url('/images/apply-bg.png')] 
+                bg-[url('/images/4.svg')] 
                 bg-cover bg-center text-white">
         {/* Overlay */}
         <div className="absolute inset-0 bg-black/40 rounded-2xl"></div>
