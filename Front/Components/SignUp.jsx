@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../src/contexts/AuthContext";
 
-export default function SignUp({ setUser }) {
+export default function SignUp() {
   const [username, setUsername] = useState("");
   const [govtId, setGovtId] = useState("");
   const [email, setEmail] = useState("");
@@ -10,6 +11,7 @@ export default function SignUp({ setUser }) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { signUp } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -25,29 +27,34 @@ export default function SignUp({ setUser }) {
       return;
     }
 
+    if (password.length < 6) {
+      setError("Password must be at least 6 characters long.");
+      return;
+    }
+
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, email, password, govt_id: govtId }),
+      const { data, error: signUpError } = await signUp(email, password, {
+        username,
+        govt_id: govtId
       });
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || "Registration failed");
-        setLoading(false);
+      if (signUpError) {
+        setError(signUpError.message);
         return;
       }
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user || { email }));
-      setUser(data.user || { email });
-      navigate("/");
+      if (data.user) {
+        // Check if email confirmation is required
+        if (!data.session) {
+          setError("Please check your email and click the confirmation link to complete registration.");
+        } else {
+          navigate("/");
+        }
+      }
     } catch (err) {
       console.error("Registration error:", err);
-      setError("Server error, please try again.");
+      setError("An unexpected error occurred. Please try again.");
     } finally {
       setLoading(false);
     }

@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../src/contexts/AuthContext";
 
-export default function Navbar({ user, setUser }) {
+export default function Navbar() {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const btnRef = useRef(null);
   const menuRef = useRef(null);
+  const { user, signOut } = useAuth();
 
-  const handleSignOut = () => {
-    setUser(null);
+  const handleSignOut = async () => {
+    await signOut();
     navigate("/");
   };
 

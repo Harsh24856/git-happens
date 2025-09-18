@@ -20,6 +20,8 @@
   },
   "homepage": "https://github.com/Vedant1816/git-happens#readme",
   "dependencies": {
+    "@google/generative-ai": "^0.24.1",
+    "@supabase/supabase-js": "^2.57.4",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
     "dotenv": "^17.2.2",

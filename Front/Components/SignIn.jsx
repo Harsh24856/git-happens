@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import { useAuth } from "../src/contexts/AuthContext";
 
-export default function SignIn({ setUser }) {
+export default function SignIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const { signIn } = useAuth();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -19,28 +21,19 @@ export default function SignIn({ setUser }) {
 
     setLoading(true);
     try {
-      const res = await fetch("http://localhost:3000/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
+      const { data, error: signInError } = await signIn(email, password);
 
-      const data = await res.json();
-
-      if (!res.ok) {
-        setError(data.error || "Login failed");
-        setLoading(false);
+      if (signInError) {
+        setError(signInError.message);
         return;
       }
 
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user || { email }));
-      setUser(data.user || { email });
-
-      navigate("/");
+      if (data.user) {
+        navigate("/user-dashboard");
+      }
     } catch (err) {
       console.error("Login error:", err);
-      setError("Server error, please try again.");
+      setError("An unexpected error occurred. Please try again.");
     } finally {
       setLoading(false);
     }
