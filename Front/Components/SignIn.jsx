@@ -1,44 +1,64 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 
 export default function SignIn({ setUser }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (email && password) {
-      setUser({ email });
-      alert("Signed in successfully!");
+    if (!email || !password) {
+      setError("Please enter both email and password.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("http://localhost:3000/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Login failed");
+        setLoading(false);
+        return;
+      }
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user || { email }));
+      setUser(data.user || { email });
+
       navigate("/");
-    } else {
-      alert("Please enter valid email and password");
+    } catch (err) {
+      console.error("Login error:", err);
+      setError("Server error, please try again.");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="Login flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12 lg:px-8">
       <div className="w-full max-w-md space-y-8 -mt-16">
-        
-        {/* Card */}
-        <div className="bg-white px-6 py-8 shadow rounded-lg sm:px-10 border border-black">
+        <div className="bg-white px-6 py-8 shadow rounded-lg sm:px-10 border border-orange-200">
           <h2 className="text-center text-2xl font-bold tracking-tight text-gray-900">
             Sign in to your account
           </h2>
 
-          {/* Form Section */}
-          <div className="mt-24">
+          <div className="mt-8">
             <form onSubmit={handleSubmit} className="space-y-6">
-              
               {/* Email */}
               <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700"
-                >
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
                   Email address
                 </label>
                 <input
@@ -47,73 +67,51 @@ export default function SignIn({ setUser }) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 
-                             text-gray-900 placeholder-gray-400 shadow-sm 
-                             focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
+                             text-gray-900 placeholder-gray-400 shadow-sm
+                             focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                 />
               </div>
 
               {/* Password */}
               <div>
-                <div className="flex items-center justify-between">
-                  <label
-                    htmlFor="password"
-                    className="block text-sm font-medium text-gray-700"
-                  >
-                    Password
-                  </label>
-                  <a
-                    href="#"
-                    className="text-sm font-medium text-indigo-600 hover:text-indigo-500"
-                  >
-                    Forgot password?
-                  </a>
-                </div>
+                <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                  Password
+                </label>
                 <input
                   id="password"
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 
-                             text-gray-900 placeholder-gray-400 shadow-sm 
-                             focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
+                             text-gray-900 placeholder-gray-400 shadow-sm
+                             focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                 />
               </div>
 
-              {/* Remember me */}
-              <div className="flex items-center">
-                <input
-                  id="remember-me"
-                  type="checkbox"
-                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                />
-                <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
-                  Remember me
-                </label>
-              </div>
+              {/* Error */}
+              {error && <p className="text-sm text-red-600">{error}</p>}
 
               {/* Sign In button */}
               <button
                 type="submit"
-                className="flex w-full justify-center rounded-md bg-indigo-600 px-4 py-2 
-                           text-sm font-semibold text-white shadow-sm 
-                           hover:bg-indigo-500 focus:outline-none focus:ring-2 
-                           focus:ring-indigo-500 focus:ring-offset-2"
+                disabled={loading}
+                className={`flex w-full justify-center rounded-md px-4 py-2 text-sm font-semibold text-white shadow-sm
+                           ${loading ? "bg-orange-300" : "bg-orange-600 hover:bg-orange-700"}
+                           focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2`}
               >
-                Sign in
+                {loading ? "Signing in..." : "Sign in"}
               </button>
-               </form>
-              </div>
-               <p className="mt-6 text-center text-sm text-gray-600">
-                New to Saheli?{" "} 
-                  <Link
-                    to="/signup"
-                    className="font-medium text-indigo-600 hover:text-indigo-500"
-                   >
-                 Create Account
-                </Link>
-                </p>
+            </form>
+          </div>
+
+          <p className="mt-6 text-center text-sm text-gray-600">
+            New to Saheli?{" "}
+            <Link to="/signup" className="font-medium text-orange-600 hover:text-orange-500">
+              Create Account
+            </Link>
+          </p>
         </div>
       </div>
     </div>
