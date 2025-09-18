@@ -99,18 +99,21 @@ export default function PrePegOp() {
           </div>
         </div>
 
-       
-
-  {/* 🔹 New button to Gemini summary page */}
-  <button
-    onClick={() => navigate("/gemini-summary")}
-    className="px-4 py-2 rounded bg-blue-600 text-white"
-  >
-    Get Report
-  </button>
-</div>
+        <div className="mt-6 flex gap-3">
+          <button
+            onClick={() => navigate("/pre-peg")}
+            className="px-4 py-2 rounded bg-gray-600 text-white hover:bg-gray-700 transition"
+          >
+            Back to Form
+          </button>
+          <button
+            onClick={() => navigate("/gemini-summary")}
+            className="px-4 py-2 rounded bg-blue-600 text-white hover:bg-blue-700 transition"
+          >
+            Get Report
+          </button>
         </div>
-      
-   
+      </div>
+    </div>
   );
 }

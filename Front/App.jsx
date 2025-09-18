@@ -60,9 +60,18 @@ export default function App() {
             }
           />
 
+          {/* Post-delivery advice (protected) */}
+          <Route
+            path="/post-del"
+            element={
+              <ProtectedRoute>
+                <PostDel />
+              </ProtectedRoute>
+            }
+          />
+
           {/* Results pages (public) */}
           <Route path="/pre-peg-op" element={<PrePegOp />} />
-          <Route path="/post-del" element={<PostDel />} />
           <Route path="/gemini-summary" element={<GeminiSummary />} />
         </Routes>
       </Router>

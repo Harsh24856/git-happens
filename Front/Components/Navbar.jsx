@@ -53,29 +53,23 @@ export default function Navbar() {
 
       {/* Centered links (middle) */}
       <ul className="justify-self-center hidden md:flex space-x-8 text-gray-700 font-medium">
-        {/* <li
+        <li
           className="hover:text-orange-600 cursor-pointer"
-          onClick={() => navigate("/edit-resume")}
+          onClick={() => navigate("/pre-peg")}
         >
-          A
-        </li> */}
-        {/* <li
+          Pre-Pregnancy
+        </li>
+        <li
           className="hover:text-orange-600 cursor-pointer"
-          onClick={() => navigate("/jobs")}
+          onClick={() => navigate("/post-del")}
         >
-          B
-        </li> */}
+          Post-Delivery
+        </li>
         <li
           className="hover:text-orange-600 cursor-pointer"
           onClick={() => navigate("/feed")}
         >
           Feed
-        </li>
-        <li
-          className="hover:text-orange-600 cursor-pointer"
-          onClick={() => navigate("/messages")}
-        >
-          Messages
         </li>
       </ul>
 

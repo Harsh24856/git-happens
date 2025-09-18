@@ -112,6 +112,35 @@ class ApiService {
   async getHealthStats() {
     return this.request('/maternal-health/stats');
   }
+
+  // Pre-pregnancy methods (New Edge Function endpoints)
+  async createPregnancyRecord(recordData) {
+    return this.request('/pre-pregnancy', {
+      method: 'POST',
+      body: JSON.stringify(recordData)
+    });
+  }
+
+  async getPregnancyRecords(limit = 50, offset = 0) {
+    return this.request(`/pre-pregnancy?limit=${limit}&offset=${offset}`);
+  }
+
+  async getPregnancyRecord(id) {
+    return this.request(`/pre-pregnancy?id=${id}`);
+  }
+
+  async updatePregnancyRecord(id, updates) {
+    return this.request(`/pre-pregnancy?id=${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(updates)
+    });
+  }
+
+  async deletePregnancyRecord(id) {
+    return this.request(`/pre-pregnancy?id=${id}`, {
+      method: 'DELETE'
+    });
+  }
 }
 
 export default new ApiService();
