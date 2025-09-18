@@ -1,9 +1,49 @@
 import { useAuth } from "../src/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 export default function UserDashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
+  const [data, setData] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const res = await fetch("http://localhost:3000/dashboard/last20");
+        if (!res.ok) {
+          throw new Error(`HTTP error ${res.status}`);
+        }
+        const json = await res.json();
+        setData(json.data || []);
+      } catch (err) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchData();
+  }, []);
+
+  const markSurveyed = async (id) => {
+    try {
+      const res = await fetch(`http://localhost:3000/dashboard/survey/${id}`, {
+        method: "PATCH",
+      });
+      if (res.ok) {
+        // update state so UI reflects surveyed immediately
+        setData((prev) =>
+          prev.map((row) =>
+            row.id === id ? { ...row, surveyed: true } : row
+          )
+        );
+      }
+    } catch (err) {
+      console.error("Failed to update surveyed:", err);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -67,23 +107,78 @@ export default function UserDashboard() {
           </div>
         </div>
 
-        {/* Recent Activity */}
+        {/* Dashboard Data */}
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Activity</h2>
-          <div className="space-y-4">
-            <div className="flex items-center p-4 bg-gray-50 rounded-lg">
-              <div className="p-2 bg-orange-100 rounded-full">
-                <svg className="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7" />
-                </svg>
-              </div>
-              <div className="ml-3">
-                <p className="text-sm font-medium text-gray-900">Account created successfully</p>
-                <p className="text-sm text-gray-600">Welcome to सहेली - your maternal health companion</p>
-              </div>
+          <h2 className="text-xl font-semibold text-gray-900 mb-4">Recent Records</h2>
+          
+          {loading && <div className="p-6 text-gray-600">⏳ Loading dashboard...</div>}
+          
+          {error && <div className="p-6 text-red-600">⚠️ Error: {error}</div>}
+          
+          {!loading && !error && (
+            <div className="overflow-x-auto">
+              <table className="min-w-full text-sm text-left">
+                <thead className="bg-gray-100 border-b">
+                  <tr>
+                    <th className="px-4 py-3">ID</th>
+                    <th className="px-4 py-3">Name</th>
+                    <th className="px-4 py-3">Age</th>
+                    <th className="px-4 py-3">Past Pregnancies</th>
+                    <th className="px-4 py-3">Mother BG</th>
+                    <th className="px-4 py-3">Father BG</th>
+                    <th className="px-4 py-3">Created At</th>
+                    <th className="px-4 py-3">Surveyed</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.length === 0 ? (
+                    <tr>
+                      <td className="px-4 py-3 text-center text-gray-500" colSpan="8">
+                        No records found
+                      </td>
+                    </tr>
+                  ) : (
+                    data.slice(0, 10).map((row) => {
+                      const createdAt = new Date(row.created_at);
+                      return (
+                        <tr
+                          key={row.id}
+                          className="hover:bg-gray-50 border-b last:border-none"
+                        >
+                          <td className="px-4 py-3">{row.id}</td>
+                          <td className="px-4 py-3">{row.name}</td>
+                          <td className="px-4 py-3">{row.age}</td>
+                          <td className="px-4 py-3">{row.past_pregnancy_count}</td>
+                          <td className="px-4 py-3">{row.blood_group_mother}</td>
+                          <td className="px-4 py-3">{row.blood_group_father}</td>
+                          <td className="px-4 py-3 text-gray-500">
+                            {createdAt.toLocaleDateString()}
+                          </td>
+                          <td className="px-4 py-3 text-center">
+                            <button
+                              onClick={() => markSurveyed(row.id)}
+                              disabled={row.surveyed}
+                              className={`w-7 h-7 rounded-full border flex items-center justify-center transition-colors ${
+                                row.surveyed
+                                  ? "bg-green-500 border-green-600 cursor-default"
+                                  : "bg-white border-gray-400 hover:bg-green-100"
+                              }`}
+                            >
+                              {row.surveyed && (
+                                <span className="text-white font-bold">✓</span>
+                              )}
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
             </div>
-          </div>
+          )}
         </div>
+      </div>
       </div>
     </div>
   );

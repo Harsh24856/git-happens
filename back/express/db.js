@@ -1,5 +1,15 @@
-// Database configuration - Supabase
+// Database configuration - Dual support for Supabase and PostgreSQL
+const path = require('path');
+
+// load .env from back/ directory (safe no-op if already loaded)
+require('dotenv').config({ path: path.resolve(__dirname, '.env') });
+
 const { createClient } = require('@supabase/supabase-js');
+const { Pool, types } = require('pg');
+
+// Parse int8 (OID 20) and numeric/decimal (OID 1700) as JS numbers
+types.setTypeParser(20, (val) => (val === null ? null : parseInt(val, 10)));
+types.setTypeParser(1700, (val) => (val === null ? null : parseFloat(val)));
 
 // Supabase client
 const supabase = createClient(
@@ -7,24 +17,21 @@ const supabase = createClient(
   process.env.SUPABASE_ANON_KEY
 );
 
+// PostgreSQL pool for dashboard and legacy features
+const pool = new Pool({
+  host: process.env.PGHOST || process.env.PG_HOST || 'localhost',
+  user: process.env.PGUSER || process.env.PG_USER || process.env.USER,
+  database: process.env.PGDATABASE || process.env.PG_DATABASE || process.env.USER,
+  password: process.env.PGPASSWORD || process.env.PG_PASSWORD || undefined,
+  port: parseInt(process.env.PGPORT || process.env.PG_PORT || '5432', 10),
+});
+
 // PostgreSQL-style query function for compatibility
 const query = async (text, params = []) => {
   try {
-    // For simple queries, we'll use Supabase's built-in methods
-    // For complex SQL, we can use the rpc function
-    
-    if (text.includes('SELECT 1')) {
-      // Health check query
-      const { data, error } = await supabase.from('_health_check').select('*').limit(1);
-      if (error && error.code !== 'PGRST116') { // PGRST116 = table not found, which is ok for health check
-        throw error;
-      }
-      return { rows: [{ '?column?': 1 }] };
-    }
-    
-    // For other queries, we'll need to handle them case by case
-    // or use supabase.rpc() for custom functions
-    throw new Error('Use Supabase client methods instead of raw SQL');
+    // Use PostgreSQL pool for direct SQL queries
+    const result = await pool.query(text, params);
+    return result;
   } catch (error) {
     throw error;
   }
@@ -40,6 +47,11 @@ const testConnection = async () => {
     throw error;
   }
 };
+
+pool.on('connect', () => {
+  console.log('PG pool connected to DB:', process.env.PGDATABASE || process.env.PG_DATABASE || '(unknown)');
+});
+pool.on('error', (err) => console.error('PG pool error:', err));
 
 module.exports = {
   query,

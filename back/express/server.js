@@ -4,6 +4,8 @@ const express = require("express");
 const cors = require("cors");
 const db = require("./db");
 
+
+
 // routes
 const signup = require("./routes/register");
 const login = require("./routes/login");
@@ -12,6 +14,8 @@ const supabaseAuth = require("./routes/supabaseAuth");
 const maternalHealth = require("./routes/maternal_health");
 const maternalHealthSupabase = require("./routes/maternal_health_supabase");
 const postDeliveryAdvice = require("./routes/postDeliveryAdvice");
+const dashboard = require("./routes/dashboard");
+const survey = require("./routes/survey");
 
 
 // auth middleware (simple auth-only middleware you added earlier)
@@ -29,6 +33,7 @@ app.use(
   })
 );
 app.use(express.json());
+
 
 // Health check
 app.get("/", async (req, res) => {
@@ -67,6 +72,9 @@ app.use("/api/maternal-health", requireSupabaseAuth, requireDb, maternalHealthSu
 
 // Post-delivery AI advice
 app.use("/api/post-delivery", requireSupabaseAuth, postDeliveryAdvice);
+
+// Dashboard and survey routes
+app.use("/dashboard", dashboard, survey);
 
 
 const PORT = process.env.PORT || 3000;

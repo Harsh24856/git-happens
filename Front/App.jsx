@@ -11,7 +11,7 @@ import Feed from "./Components/Feed";
 import UserDashboard from "./Components/UserDashboard";
 import PrePegOp from "./Components/PrePegOp";
 import PostDel from "./Components/PostDel";
-
+import GeminiSummary from "./Components/GeminiSummary";
 import ProtectedRoute from "./Components/ProtectedRoute";
 
 export default function App() {
@@ -63,6 +63,7 @@ export default function App() {
           {/* Results pages (public) */}
           <Route path="/pre-peg-op" element={<PrePegOp />} />
           <Route path="/post-del" element={<PostDel />} />
+          <Route path="/gemini-summary" element={<GeminiSummary />} />
         </Routes>
       </Router>
     </AuthProvider>
