@@ -20,7 +20,7 @@ export default function Role() {
             Record pre-pregnancy health data to assess potential risks and provide preventive guidance.
           </p>
           <button onClick={() => navigate("/pre-peg")} className="mt-20 px-6 py-3 bg-blue-600 text-white rounded-lg font-medium hover:bg-blue-700 transition">
-            Pre-Pregnancy
+            Pre-Delivery
           </button>
         </div>
       </div>
