@@ -67,12 +67,14 @@ export default function App() {
               <UserDashboard user={user} />
             </ProtectedRoute>
           }
-        />
-
-        {/* Results pages (public) */}
-        <Route path="/pre-peg-op" element={<PrePegOp />} />
-        <Route path="/post-del" element={<PostDel />} />
-      </Routes>
+      />
+      <Route
+          path="/post-del"
+          element = {
+            <PostDel user = {user} />
+          }
+      />        
+      </Routes>  
     </Router>
   );
 }
