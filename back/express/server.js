@@ -4,11 +4,16 @@ const express = require("express");
 const cors = require("cors");
 const db = require("./db");
 
+
+
 // routes
 const signup = require("./routes/register");
 const login = require("./routes/login");
 // use the diff route file we created
 const maternalHealth = require("./routes/maternal_health");
+const dashboard=require("./routes/dashboard")
+const survey= require("./routes/survey")
+
 
 
 // auth middleware (simple auth-only middleware you added earlier)
@@ -25,6 +30,7 @@ app.use(
 );
 app.use(express.json());
 
+
 // Health check
 app.get("/", (req, res) => res.json({ ok: true }));
 
@@ -34,6 +40,8 @@ app.post("/login", login);
 
 // maternal db creation
 app.use("/maternal-health", requireAuth, maternalHealth);
+app.use("/dashboard",dashboard, survey);
+
 
 
 const PORT = process.env.PORT || 3000;
