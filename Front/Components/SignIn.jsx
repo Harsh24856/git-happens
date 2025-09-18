@@ -107,7 +107,7 @@ export default function SignIn({ setUser }) {
           </div>
 
           <p className="mt-6 text-center text-sm text-gray-600">
-            New to MedConnect?{" "}
+            New to Saheli?{" "}
             <Link to="/signup" className="font-medium text-orange-600 hover:text-orange-500">
               Create Account
             </Link>
