@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+
 import Navbar from "./Components/Navbar";
 import Content from "./Components/Content";
 import Role from "./Components/Role";
-import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import SignIn from "./Components/SignIn";
 import SignUp from "./Components/SignUp";
 import PrePeg from "./Components/PrePeg";
@@ -11,9 +12,19 @@ import UserDashboard from "./Components/UserDashboard";
 import PrePegOp from "./Components/PrePegOp";
 import PostDel from "./Components/PostDel";
 
+import ProtectedRoute from "./Components/ProtectedRoute";
 
 export default function App() {
   const [user, setUser] = useState(null);
+
+  // Restore session from localStorage
+  useEffect(() => {
+    const token = localStorage.getItem("token");
+    const storedUser = localStorage.getItem("user");
+    if (token && storedUser) {
+      setUser(JSON.parse(storedUser));
+    }
+  }, []);
 
   return (
     <Router>
@@ -35,36 +46,33 @@ export default function App() {
         <Route path="/signin" element={<SignIn setUser={setUser} />} />
         <Route path="/signup" element={<SignUp setUser={setUser} />} />
 
-        {/* Pre-pregnancy */}
-        <Route path="/pre-peg" element={<PrePeg user = {user} />} />
-
+        {/* Pre-pregnancy (protected) */}
         <Route
-          path="/feed"
-          element = {
-            <Feed />
-          }
-        />  
-
-      <Route
-          path="/user-dashboard"
-          element = {
-            <UserDashboard user = {user} />
+          path="/pre-peg"
+          element={
+            <ProtectedRoute user={user}>
+              <PrePeg user={user} />
+            </ProtectedRoute>
           }
         />
-      
-      <Route
-          path="/pre-peg-op"
-          element = {
-            <PrePegOp />
+
+        {/* Feed (public) */}
+        <Route path="/feed" element={<Feed />} />
+
+        {/* User dashboard (protected) */}
+        <Route
+          path="/user-dashboard"
+          element={
+            <ProtectedRoute user={user}>
+              <UserDashboard user={user} />
+            </ProtectedRoute>
           }
-      />
-      <Route
-          path="/post-del"
-          element = {
-            <PostDel />
-          }
-      />        
-      </Routes>  
+        />
+
+        {/* Results pages (public) */}
+        <Route path="/pre-peg-op" element={<PrePegOp />} />
+        <Route path="/post-del" element={<PostDel />} />
+      </Routes>
     </Router>
   );
 }

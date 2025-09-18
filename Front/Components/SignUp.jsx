@@ -2,69 +2,104 @@ import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
 export default function SignUp({ setUser }) {
-  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
+  const [govtId, setGovtId] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError("");
 
-    if (!name || !email || !password || !confirmPassword) {
-      alert("Please fill in all fields");
+    if (!username || !govtId || !email || !password || !confirm) {
+      setError("Please fill all fields.");
       return;
     }
 
-    if (password !== confirmPassword) {
-      alert("Passwords do not match");
+    if (password !== confirm) {
+      setError("Passwords do not match.");
       return;
     }
 
-    // ✅ Save user (dummy for now)
-    setUser({ name, email });
-    alert("Account created successfully!");
-    navigate("/"); // redirect to home after signup
+    setLoading(true);
+    try {
+      const res = await fetch("http://localhost:3000/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, email, password, govt_id: govtId }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error || "Registration failed");
+        setLoading(false);
+        return;
+      }
+
+      localStorage.setItem("token", data.token);
+      localStorage.setItem("user", JSON.stringify(data.user || { email }));
+      setUser(data.user || { email });
+      navigate("/");
+    } catch (err) {
+      console.error("Registration error:", err);
+      setError("Server error, please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
-    <div className="SignUp flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12 lg:px-8">
+    <div className="Login flex min-h-screen items-center justify-center bg-gray-50 px-6 py-12 lg:px-8">
       <div className="w-full max-w-md space-y-8 -mt-16">
-        {/* Card */}
-        <div className="bg-white px-6 py-8 shadow rounded-lg sm:px-10">
-          {/* Heading */}
+        <div className="bg-white px-6 py-8 shadow rounded-lg sm:px-10 border border-orange-200">
           <h2 className="text-center text-2xl font-bold tracking-tight text-gray-900">
             Create your account
           </h2>
 
-          <div className="mt-12">
+          <div className="mt-8">
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Name */}
+              {/* Username */}
               <div>
-                <label
-                  htmlFor="name"
-                  className="block text-sm font-medium text-gray-700"
-                >
-                  Full Name
+                <label htmlFor="username" className="block text-sm font-medium text-gray-700">
+                  Username
                 </label>
                 <input
-                  id="name"
+                  id="username"
                   type="text"
                   required
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 
-                             text-gray-900 placeholder-gray-400 shadow-sm 
-                             focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
+                             text-gray-900 placeholder-gray-400 shadow-sm
+                             focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
+                />
+              </div>
+
+              {/* Govt ID */}
+              <div>
+                <label htmlFor="govtId" className="block text-sm font-medium text-gray-700">
+                  Government ID
+                </label>
+                <input
+                  id="govtId"
+                  type="text"
+                  required
+                  value={govtId}
+                  onChange={(e) => setGovtId(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
+                             text-gray-900 placeholder-gray-400 shadow-sm
+                             focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                 />
               </div>
 
               {/* Email */}
               <div>
-                <label
-                  htmlFor="email"
-                  className="block text-sm font-medium text-gray-700"
-                >
+                <label htmlFor="email" className="block text-sm font-medium text-gray-700">
                   Email address
                 </label>
                 <input
@@ -73,18 +108,15 @@ export default function SignUp({ setUser }) {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 
-                             text-gray-900 placeholder-gray-400 shadow-sm 
-                             focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
+                             text-gray-900 placeholder-gray-400 shadow-sm
+                             focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                 />
               </div>
 
               {/* Password */}
               <div>
-                <label
-                  htmlFor="password"
-                  className="block text-sm font-medium text-gray-700"
-                >
+                <label htmlFor="password" className="block text-sm font-medium text-gray-700">
                   Password
                 </label>
                 <input
@@ -93,55 +125,54 @@ export default function SignUp({ setUser }) {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 
-                             text-gray-900 placeholder-gray-400 shadow-sm 
-                             focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
+                             text-gray-900 placeholder-gray-400 shadow-sm
+                             focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                 />
               </div>
 
               {/* Confirm Password */}
               <div>
-                <label
-                  htmlFor="confirmPassword"
-                  className="block text-sm font-medium text-gray-700"
-                >
+                <label htmlFor="confirm" className="block text-sm font-medium text-gray-700">
                   Confirm Password
                 </label>
                 <input
-                  id="confirmPassword"
+                  id="confirm"
                   type="password"
                   required
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 
-                             text-gray-900 placeholder-gray-400 shadow-sm 
-                             focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2
+                             text-gray-900 placeholder-gray-400 shadow-sm
+                             focus:border-orange-500 focus:ring-orange-500 sm:text-sm"
                 />
               </div>
+
+              {/* Error message */}
+              {error && (
+                <div className="text-sm text-red-600">
+                  {error}
+                </div>
+              )}
 
               {/* Sign Up button */}
               <button
                 type="submit"
-                className="flex w-full justify-center rounded-md bg-indigo-600 px-4 py-2 
-                           text-sm font-semibold text-white shadow-sm 
-                           hover:bg-indigo-500 focus:outline-none focus:ring-2 
-                           focus:ring-indigo-500 focus:ring-offset-2"
+                disabled={loading}
+                className={`flex w-full justify-center rounded-md px-4 py-2 text-sm font-semibold text-white shadow-sm
+                           ${loading ? "bg-orange-300" : "bg-orange-600 hover:bg-orange-700"} focus:outline-none focus:ring-2 focus:ring-orange-500 focus:ring-offset-2`}
               >
-                Sign Up
+                {loading ? "Creating..." : "Sign up"}
               </button>
             </form>
-
-            {/* Already have an account? */}
-            <p className="mt-6 text-center text-sm text-gray-600">
-              Already have an account?{" "}
-              <Link
-                to="/signin"
-                className="font-medium text-indigo-600 hover:text-indigo-500"
-              >
-                Sign in
-              </Link>
-            </p>
           </div>
+
+          <p className="mt-6 text-center text-sm text-gray-600">
+            Already have an account?{" "}
+            <Link to="/signin" className="font-medium text-orange-600 hover:text-orange-500">
+              Sign in
+            </Link>
+          </p>
         </div>
       </div>
     </div>
