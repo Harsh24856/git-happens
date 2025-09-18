@@ -61,7 +61,7 @@ export default function App() {
       <Route
           path="/post-del"
           element = {
-            <PostDel />
+            <PostDel user = {user} />
           }
       />        
       </Routes>  
