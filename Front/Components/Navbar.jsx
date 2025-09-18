@@ -46,23 +46,23 @@ export default function Navbar({ user, setUser }) {
     alt="Maatri Care logo"
     className="h-18 w-auto object-contain"  
   />
-  <span className="text-2xl font-bold text-orange-600">Medical Didi</span>
+  <span className="text-2xl font-bold text-orange-600">सहेली</span>
 </div>
 
       {/* Centered links (middle) */}
       <ul className="justify-self-center hidden md:flex space-x-8 text-gray-700 font-medium">
-        <li
+        {/* <li
           className="hover:text-orange-600 cursor-pointer"
           onClick={() => navigate("/edit-resume")}
         >
           A
-        </li>
-        <li
+        </li> */}
+        {/* <li
           className="hover:text-orange-600 cursor-pointer"
           onClick={() => navigate("/jobs")}
         >
           B
-        </li>
+        </li> */}
         <li
           className="hover:text-orange-600 cursor-pointer"
           onClick={() => navigate("/feed")}
