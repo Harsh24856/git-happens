@@ -35,14 +35,19 @@ export default function Navbar({ user, setUser }) {
   }, [open]);
 
   return (
-    <nav className="grid grid-cols-3 items-center px-8 py-4 shadow-md bg-white sticky top-0 z-50">
+    <nav className="grid grid-cols-3 items-center px-8 shadow-md bg-white sticky top-0 z-50 h-18">
       {/* Brand (left) */}
-      <p
-        onClick={() => navigate("/")}
-        className="justify-self-start text-2xl font-bold text-orange-600 cursor-pointer select-none"
-      >
-        🩺 Maatri Care
-      </p>
+      <div
+  onClick={() => navigate("/")}
+  className="flex items-center gap-2 justify-self-start cursor-pointer select-none"
+>
+  <img
+    src="/images/logo.svg"
+    alt="Maatri Care logo"
+    className="h-18 w-auto object-contain"  
+  />
+  <span className="text-2xl font-bold text-orange-600">Medical Didi</span>
+</div>
 
       {/* Centered links (middle) */}
       <ul className="justify-self-center hidden md:flex space-x-8 text-gray-700 font-medium">
@@ -127,56 +132,6 @@ export default function Navbar({ user, setUser }) {
                   </svg>
                   Dashboard
                 </button>
-
-                {/* Edit Resume */}
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/edit-resume");
-                  }}
-                  className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-4 h-4 text-gray-600"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M12 20h9" />
-                    <path d="M16.5 3.5a2.12 2.12 0 013 3L7 19l-4 1 1-4 12.5-12.5z" />
-                  </svg>
-                  Edit Resume
-                </button>
-
-                {/* Apply Status */}
-                <button
-                  role="menuitem"
-                  onClick={() => {
-                    setOpen(false);
-                    navigate("/applications");
-                  }}
-                  className="w-full text-left px-4 py-2.5 text-sm hover:bg-gray-50 flex items-center gap-2"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-4 h-4 text-gray-600"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                  >
-                    <path d="M3 7h18" />
-                    <path d="M3 12h18" />
-                    <path d="M3 17h18" />
-                    <path d="M7 7v10" />
-                  </svg>
-                  Apply Status
-                </button>
-
-                <div className="h-px bg-gray-200" />
 
                 {/* Log Out */}
                 <button
