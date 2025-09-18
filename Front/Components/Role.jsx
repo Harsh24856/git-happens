@@ -37,7 +37,7 @@ export default function Role() {
           <p className="text-lg mb-6">
             Record post-pregnancy outcomes to identify risks and provide targeted support.
           </p>
-          <button onClick= {()=> navigate("/apply")}className="mt-20 px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition">
+          <button onClick= {()=> navigate("/post-del")}className="mt-20 px-6 py-3 bg-green-600 text-white rounded-lg font-medium hover:bg-green-700 transition">
             Post-Delivery
           </button>
         </div>
