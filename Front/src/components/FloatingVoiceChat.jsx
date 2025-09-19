@@ -32,7 +32,7 @@ const FloatingVoiceChat = () => {
 
     // Hide on certain pages where it might interfere
     const hiddenPaths = ['/signin', '/signup', '/'];
-    const shouldHide = hiddenPaths.some(hiddenPath => 
+    const shouldHide = hiddenPaths.some(hiddenPath =>
       path === hiddenPath || path.startsWith(hiddenPath + '/')
     );
 
@@ -52,9 +52,9 @@ const FloatingVoiceChat = () => {
 
         {/* Pulse animation ring */}
         <div className="absolute inset-0 rounded-full bg-purple-400 animate-ping opacity-20"></div>
-        
+
         {/* Main button */}
-        <VoiceChatButton 
+        <VoiceChatButton
           category={category}
           size="large"
           variant="floating"
