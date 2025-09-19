@@ -1,0 +1,6 @@
+name = "maatri-care"
+compatibility_date = "2024-09-19"
+
+# This is for Cloudflare Pages
+[env.production]
+name = "maatri-care"
