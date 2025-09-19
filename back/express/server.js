@@ -2,7 +2,9 @@
 require("dotenv").config();
 const express = require("express");
 const cors = require("cors");
+const http = require("http");
 const db = require("./db");
+const websocketService = require("./services/websocketService");
 
 
 
@@ -14,6 +16,8 @@ const supabaseAuth = require("./routes/supabaseAuth");
 const maternalHealth = require("./routes/maternal_health");
 const maternalHealthSupabase = require("./routes/maternal_health_supabase");
 const postDeliveryAdvice = require("./routes/postDeliveryAdvice");
+const geminiLive = require("./routes/geminiLive");
+const referrals = require("./routes/referrals");
 const dashboard = require("./routes/dashboard");
 const survey = require("./routes/survey");
 
@@ -24,6 +28,7 @@ const { requireSupabaseAuth } = require("./middleware/supabaseAuth");
 const { requireDb } = require("./middleware/dbCheck");
 
 const app = express();
+const server = http.createServer(app);
 
 app.use(
   cors({
@@ -53,6 +58,9 @@ app.get("/", async (req, res) => {
 
   // Check Gemini API
   status.services.gemini = process.env.GEMINI_API_KEY ? "configured" : "not configured";
+  
+  // Check WebSocket service
+  status.services.websocket = websocketService.getStats();
 
   res.json(status);
 });
@@ -72,6 +80,12 @@ app.use("/api/maternal-health", requireSupabaseAuth, requireDb, maternalHealthSu
 
 // Post-delivery AI advice
 app.use("/api/post-delivery", requireSupabaseAuth, postDeliveryAdvice);
+
+// Gemini Live API routes
+app.use("/api/gemini-live", requireSupabaseAuth, geminiLive);
+
+// Referrals management
+app.use("/api/referrals", requireSupabaseAuth, referrals);
 
 // Dashboard and survey routes
 app.use("/dashboard", dashboard, survey);
@@ -93,10 +107,14 @@ db.testConnection()
     console.log("   3. Restart the server");
   });
 
+// Initialize WebSocket service
+websocketService.initialize(server);
+
 // Start server regardless of database connection
-app.listen(PORT, () => {
+server.listen(PORT, () => {
   console.log(`✅ Server running on http://localhost:${PORT}`);
   console.log("🤖 Gemini AI integration is available");
+  console.log("🎙️ Gemini Live WebSocket service initialized");
   if (process.env.GEMINI_API_KEY) {
     console.log("🔑 Gemini API key configured");
   } else {

@@ -141,31 +141,22 @@ export default function UserDashboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900">
+          <h1 className="text-3xl font-bold text-gray-900 flex items-center gap-3">
             Welcome back, {user?.email?.split('@')[0] || 'User'}!
+            <span className="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-full">DEMO MODE</span>
           </h1>
           <p className="text-gray-600 mt-2">Here's what's happening with your maternal health journey</p>
+          <div className="mt-3 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+            <p className="text-sm text-blue-700">
+              🔄 <strong>Demo Mode:</strong> All new features are currently using simulated data for demonstration purposes. 
+              Real database integration will be implemented in the next phase.
+            </p>
+          </div>
         </div>
 
         {/* Quick Actions */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
-          <div 
-            onClick={() => navigate("/feed")}
-            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
-          >
-            <div className="flex items-center">
-              <div className="p-2 bg-orange-100 rounded-lg">
-                <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-                </svg>
-              </div>
-              <div className="ml-4">
-                <h3 className="text-lg font-semibold text-gray-900">Community Feed</h3>
-                <p className="text-gray-600">Connect with other mothers</p>
-              </div>
-            </div>
-          </div>
-
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+          {/* Core Journey */}
           <div 
             onClick={() => navigate("/pre-peg")}
             className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
@@ -184,6 +175,21 @@ export default function UserDashboard() {
           </div>
 
           <div 
+            onClick={() => navigate("/pregnancy-tracker")}
+            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+          >
+            <div className="flex items-center">
+              <div className="p-2 bg-purple-100 rounded-lg">
+                <span className="text-2xl">🤰</span>
+              </div>
+              <div className="ml-4">
+                <h3 className="text-lg font-semibold text-gray-900">Pregnancy Tracker</h3>
+                <p className="text-gray-600">Track your weekly progress</p>
+              </div>
+            </div>
+          </div>
+
+          <div 
             onClick={() => navigate("/post-del")}
             className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
           >
@@ -195,7 +201,85 @@ export default function UserDashboard() {
               </div>
               <div className="ml-4">
                 <h3 className="text-lg font-semibold text-gray-900">Post-Delivery Support</h3>
-                <p className="text-gray-600">Get AI-powered advice and support</p>
+                <p className="text-gray-600">AI-powered advice and support</p>
+              </div>
+            </div>
+          </div>
+
+          <div 
+            onClick={() => navigate("/health-analytics")}
+            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+          >
+            <div className="flex items-center">
+              <div className="p-2 bg-indigo-100 rounded-lg">
+                <span className="text-2xl">📊</span>
+              </div>
+              <div className="ml-4">
+                <h3 className="text-lg font-semibold text-gray-900">Health Analytics</h3>
+                <p className="text-gray-600">Insights and trends</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Community & Resources */}
+          <div 
+            onClick={() => navigate("/community-hub")}
+            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+          >
+            <div className="flex items-center">
+              <div className="p-2 bg-green-100 rounded-lg">
+                <span className="text-2xl">👥</span>
+              </div>
+              <div className="ml-4">
+                <h3 className="text-lg font-semibold text-gray-900">Community Hub</h3>
+                <p className="text-gray-600">Connect with other mothers</p>
+              </div>
+            </div>
+          </div>
+
+          <div 
+            onClick={() => navigate("/health-library")}
+            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+          >
+            <div className="flex items-center">
+              <div className="p-2 bg-blue-100 rounded-lg">
+                <span className="text-2xl">📚</span>
+              </div>
+              <div className="ml-4">
+                <h3 className="text-lg font-semibold text-gray-900">Health Library</h3>
+                <p className="text-gray-600">Educational resources</p>
+              </div>
+            </div>
+          </div>
+
+          <div 
+            onClick={() => navigate("/emergency-resources")}
+            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+          >
+            <div className="flex items-center">
+              <div className="p-2 bg-red-100 rounded-lg">
+                <span className="text-2xl">🚨</span>
+              </div>
+              <div className="ml-4">
+                <h3 className="text-lg font-semibold text-gray-900">Emergency Resources</h3>
+                <p className="text-gray-600">Critical information & contacts</p>
+              </div>
+            </div>
+          </div>
+
+          <div 
+            onClick={() => navigate("/feed")}
+            className="bg-white p-6 rounded-lg shadow-sm border border-gray-200 hover:shadow-md transition-shadow cursor-pointer"
+          >
+            <div className="flex items-center">
+              <div className="p-2 bg-orange-100 rounded-lg">
+                <svg className="w-6 h-6 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
+                </svg>
+              </div>
+              <div className="ml-4">
+                <h3 className="text-lg font-semibold text-gray-900">Community Feed</h3>
+                <p className="text-gray-600">Latest posts and updates</p>
               </div>
             </div>
           </div>
