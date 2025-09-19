@@ -1,0 +1,46 @@
+[33m423a68e8[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mfrontend[m[33m)[m HEAD@{0}: commit (merge): Added post-del page
+[33m41a22034[m[33m ([m[1;31morigin/frontend[m[33m)[m HEAD@{1}: commit: Changed name
+[33m4278e4dd[m HEAD@{2}: checkout: moving from backend-fix to frontend
+[33me5e8625f[m[33m ([m[1;32mbackend-fix[m[33m)[m HEAD@{3}: reset: moving to HEAD
+[33me5e8625f[m[33m ([m[1;32mbackend-fix[m[33m)[m HEAD@{4}: commit: Updated pre-pregnancy to pre-delivery
+[33m04202eb6[m HEAD@{5}: checkout: moving from backend-fix to backend-fix
+[33m04202eb6[m HEAD@{6}: checkout: moving from frontend to backend-fix
+[33m4278e4dd[m HEAD@{7}: checkout: moving from main to frontend
+[33mbe116de5[m[33m ([m[1;32mmain[m[33m)[m HEAD@{8}: commit (merge): Merge branch 'frontend'
+[33m44ef72d5[m HEAD@{9}: pull origin main: Fast-forward
+[33m57deefec[m HEAD@{10}: checkout: moving from frontend to main
+[33m4278e4dd[m HEAD@{11}: commit: Fixed Post - del
+[33m669058b0[m HEAD@{12}: checkout: moving from backend-fix to frontend
+[33m04202eb6[m HEAD@{13}: commit: Slight change in sign in box
+[33m917085cd[m HEAD@{14}: checkout: moving from frontend to backend-fix
+[33m669058b0[m HEAD@{15}: commit: Removed redundant files
+[33ma80d3391[m HEAD@{16}: commit: Updated pre-preg form and navbar
+[33m55426de8[m HEAD@{17}: checkout: moving from backend to frontend
+[33mcd2160c9[m[33m ([m[1;32mbackend[m[33m)[m HEAD@{18}: checkout: moving from frontend to backend
+[33m55426de8[m HEAD@{19}: pull origin main: Fast-forward
+[33mbff270cf[m HEAD@{20}: commit: Changed color theme
+[33m57deefec[m HEAD@{21}: checkout: moving from frontend to frontend
+[33m57deefec[m HEAD@{22}: checkout: moving from main to frontend
+[33m57deefec[m HEAD@{23}: Branch: renamed refs/heads/vedant-2 to refs/heads/main
+[33m57deefec[m HEAD@{25}: commit: Initial Commit
+[33m3d7113de[m[33m ([m[1;31morigin/vedant-2[m[33m, [m[1;32mvedant[m[33m)[m HEAD@{26}: checkout: moving from vedant to vedant-2
+[33m3d7113de[m[33m ([m[1;31morigin/vedant-2[m[33m, [m[1;32mvedant[m[33m)[m HEAD@{27}: reset: moving to ORIG_HEAD
+[33m124120c2[m HEAD@{28}: reset: moving to ORIG_HEAD
+[33m3d7113de[m[33m ([m[1;31morigin/vedant-2[m[33m, [m[1;32mvedant[m[33m)[m HEAD@{29}: checkout: moving from vedant-2 to vedant
+[33m124120c2[m HEAD@{30}: reset: moving to HEAD
+[33m124120c2[m HEAD@{31}: commit: Added Dashboard
+[33m3d7113de[m[33m ([m[1;31morigin/vedant-2[m[33m, [m[1;32mvedant[m[33m)[m HEAD@{32}: checkout: moving from vedant to vedant-2
+[33m3d7113de[m[33m ([m[1;31morigin/vedant-2[m[33m, [m[1;32mvedant[m[33m)[m HEAD@{33}: commit: Added Dashboard
+[33maa4f45f8[m HEAD@{34}: commit: Refined various front end features
+[33m9273388e[m HEAD@{35}: commit: Added multiple features to frontend
+[33mf5f4b2ee[m HEAD@{36}: checkout: moving from main to vedant
+[33m8698d4e0[m HEAD@{37}: pull origin main: Fast-forward
+[33mee6e2b2a[m HEAD@{38}: checkout: moving from vedant to main
+[33mf5f4b2ee[m HEAD@{39}: commit: Refined frontend
+[33mee6e2b2a[m HEAD@{40}: checkout: moving from main to vedant
+[33mee6e2b2a[m HEAD@{41}: commit: Fixed folder structure
+[33m1bc6d5f5[m HEAD@{42}: commit: Remove wrongly added front folder
+[33m74278979[m HEAD@{43}: commit: Moved every front end file to Front folder
+[33mf88442d6[m HEAD@{44}: checkout: moving from main to main
+[33mf88442d6[m HEAD@{45}: Branch: renamed refs/heads/main to refs/heads/main
+[33mf88442d6[m HEAD@{47}: commit (initial): Initiall Med Connect commit

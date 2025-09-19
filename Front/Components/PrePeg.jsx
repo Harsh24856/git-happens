@@ -55,7 +55,12 @@ function MultiSelectDropdown({ options, value = [], onChange, placeholder }) {
 
         <div className="flex items-center gap-2">
           {value.length > 0 && (
-            <button onClick={clearAll} className="text-xs text-gray-500" aria-label="Clear selections">
+            <button
+              onClick={clearAll}
+              className="text-xs text-gray-500"
+              aria-label="Clear selections"
+              type="button"
+            >
               Clear
             </button>
           )}
@@ -114,6 +119,8 @@ export default function PrePeg({ user }) {
     haemoglobin: "",
   });
 
+  const [submitting, setSubmitting] = useState(false);
+
   const bloodGroups = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];
 
   const medicalOptions = [
@@ -138,6 +145,12 @@ export default function PrePeg({ user }) {
 
   const handleNumberChange = (e) => {
     const { name, value } = e.target;
+    // allow decimal for haemoglobin
+    if (name === "haemoglobin") {
+      const cleaned = value.replace(/[^0-9.]/g, "");
+      setFormData((p) => ({ ...p, [name]: cleaned }));
+      return;
+    }
     const cleaned = value.replace(/\D/g, "");
     setFormData((p) => ({ ...p, [name]: cleaned }));
   };
@@ -174,6 +187,9 @@ export default function PrePeg({ user }) {
     };
 
     try {
+      setSubmitting(true);
+
+      // NOTE: using the URL you indicated
       const res = await fetch("http://localhost:3000/maternal-health", {
         method: "POST",
         headers: {
@@ -185,16 +201,25 @@ export default function PrePeg({ user }) {
 
       const data = await res.json();
 
+      setSubmitting(false);
+
       if (!res.ok) {
         console.error("Submission failed:", data);
         alert(data.error || "Failed to submit");
         return;
       }
 
-      console.log("Submitted successfully:", data);
-      alert("Data submitted successfully ✅");
+      // Save the entire backend response to localStorage for the result page
+      try {
+        localStorage.setItem("lastPredictionResponse", JSON.stringify(data));
+      } catch (err) {
+        console.warn("Could not save prediction response to localStorage", err);
+      }
+
+      // Navigate to result page
       navigate("/pre-peg-op");
     } catch (err) {
+      setSubmitting(false);
       console.error("Error submitting form:", err);
       alert("Server error, please try again.");
     }
@@ -217,9 +242,35 @@ export default function PrePeg({ user }) {
   return (
     <div className="max-w-3xl mx-auto p-6">
       <div className="bg-white shadow-xl rounded-2xl overflow-hidden border border-orange-100">
-        <div className="bg-orange-50 px-6 py-5 border-b border-orange-100">
-          <h2 className="text-2xl font-semibold text-orange-700 flex items-center gap-2">
-            <span>🧾</span> Pre-Pregnancy Data Collection
+        <div className="bg-[#ffe4e4] px-6 py-5 border-b border-orange-100 relative overflow-hidden">
+          {/* Background image layer — very light */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage: "url('/images/final.svg')",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "right center",
+              backgroundSize: "40%",
+              opacity: 1,
+              mixBlendMode: "normal",
+            }}
+          />
+          {/* optional tint overlay to make the image blend with the orange palette */}
+          <div className="absolute inset-0 bg-orange-50/60 pointer-events-none" />
+
+          {/* Content (relative so it sits above bg layers) */}
+          <h2 className="relative text-2xl font-semibold text-orange-700 flex items-center gap-3">
+            <span className="inline-flex items-center justify-center h-10 w-10">
+              {/* Logo enlarged but limited so it won't grow the bar */}
+              <img
+                src="/images/logo.svg"
+                alt="pregnancy icon"
+                className="max-h-8 w-auto object-contain"
+              />
+            </span>
+
+            Pre-Pregnancy Data Collection
           </h2>
           <p className="text-sm text-orange-700/70 mt-1">
             Please fill in the details below carefully.
@@ -372,7 +423,7 @@ export default function PrePeg({ user }) {
               name="haemoglobin"
               value={formData.haemoglobin}
               onChange={handleNumberChange}
-              placeholder="e.g., 12"
+              placeholder="e.g., 12.0"
               className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500"
             />
           </div>
@@ -381,13 +432,17 @@ export default function PrePeg({ user }) {
           <div className="flex flex-col sm:flex-row gap-3 pt-2">
             <button
               type="submit"
-              className="flex-1 bg-orange-600 text-white py-3 rounded-xl hover:bg-orange-700 transition shadow"
+              disabled={submitting}
+              className={`flex-1 py-3 rounded-xl transition shadow ${
+                submitting ? "bg-gray-300 text-gray-600" : "bg-orange-600 text-white hover:bg-orange-700"
+              }`}
             >
-              Submit Data
+              {submitting ? "Submitting..." : "Submit Data"}
             </button>
             <button
               type="button"
               onClick={resetForm}
+              disabled={submitting}
               className="px-5 py-3 rounded-xl border border-gray-300 hover:bg-gray-50 transition"
             >
               Reset
@@ -395,6 +450,6 @@ export default function PrePeg({ user }) {
           </div>
         </form>
       </div>
-    </div>    
+    </div>
   );
 }
