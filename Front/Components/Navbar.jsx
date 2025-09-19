@@ -46,7 +46,7 @@ export default function Navbar({ user, setUser }) {
     alt="Maatri Care logo"
     className="h-18 w-auto object-contain"  
   />
-  <span className="text-2xl font-bold text-orange-600">सहेली</span>
+  <span className="text-2xl font-bold text-orange-600">कंप्यूटर didi</span>
 </div>
 
       {/* Centered links (middle) */}
