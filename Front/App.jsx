@@ -71,7 +71,14 @@ export default function App() {
 
         {/* Results pages (public) */}
         <Route path="/pre-peg-op" element={<PrePegOp />} />
-        <Route path="/post-del" element={<PostDel />} />
+        <Route
+          path="/post-del"
+          element={
+            <ProtectedRoute user={user}>
+              <PostDel user={user} />
+            </ProtectedRoute>
+          }
+        />
         <Route path="/gemini-summary" element={<GeminiSummary />} />
       </Routes>
     </Router>
