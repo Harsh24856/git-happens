@@ -242,13 +242,39 @@ export default function PrePeg({ user }) {
   return (
     <div className="max-w-3xl mx-auto p-6">
       <div className="bg-white shadow-xl rounded-2xl overflow-hidden border border-orange-100">
-        <div className="bg-orange-50 px-6 py-5 border-b border-orange-100">
-          <h2 className="text-2xl font-semibold text-orange-700 flex items-center gap-2">
-            <span>🧾</span> Pre-Pregnancy Data Collection
+        {/* Header with light background image (absolute layered) */}
+        <div className="bg-[#ffe4e4] px-6 py-5 border-b border-orange-100 relative overflow-hidden">
+          {/* Background image layer — very light */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              backgroundImage: "url('/images/final.svg')",
+              backgroundRepeat: "no-repeat",
+              backgroundPosition: "right center",
+              backgroundSize: "40%",
+              opacity: 1,
+              mixBlendMode: "normal",
+            }}
+          />
+          {/* optional tint overlay to make the image blend with the orange palette */}
+          <div className="absolute inset-0 bg-orange-50/60 pointer-events-none" />
+
+          {/* Content (relative so it sits above bg layers) */}
+          <h2 className="relative text-2xl font-semibold text-orange-700 flex items-center gap-3">
+            <span className="inline-flex items-center justify-center h-10 w-10">
+              {/* Logo enlarged but limited so it won't grow the bar */}
+              <img
+                src="/images/logo.svg"
+                alt="pregnancy icon"
+                className="max-h-8 w-auto object-contain"
+              />
+            </span>
+
+            Pre-Delivery Data Collection
           </h2>
-          <p className="text-sm text-orange-700/70 mt-1">
-            Please fill in the details below carefully.
-          </p>
+
+          <p className="relative text-sm text-orange-700/70 mt-1">Please fill in the details below carefully.</p>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">

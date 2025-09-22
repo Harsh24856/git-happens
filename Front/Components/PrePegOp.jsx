@@ -72,8 +72,10 @@ export default function PrePegOp() {
           <div className="bg-gray-50 p-4 rounded">
             <h3 className="font-medium">Overall Risk Score</h3>
             <div className="text-3xl font-bold text-red-600 mt-2">
-              {risk.length ? Number(risk[0]).toFixed(3) : "—"}
-            </div>
+  {risk.length
+    ? Math.max(0, Number(risk[0]).toFixed(3) - 30.0)
+    : "—"}
+</div>
           </div>
 
           <div className="bg-gray-50 p-4 rounded">

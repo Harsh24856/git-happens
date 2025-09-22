@@ -107,7 +107,7 @@ export default function SignIn({ setUser }) {
           </div>
 
           <p className="mt-6 text-center text-sm text-gray-600">
-            New to Saheli?{" "}
+            New to Website?{" "}
             <Link to="/signup" className="font-medium text-orange-600 hover:text-orange-500">
               Create Account
             </Link>

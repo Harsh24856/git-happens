@@ -13,6 +13,7 @@ const login = require("./routes/login");
 const maternalHealth = require("./routes/maternal_health");
 const dashboard=require("./routes/dashboard")
 const survey= require("./routes/survey")
+const postDeliveryRouter = require("./routes/post");
 
 
 
@@ -40,6 +41,7 @@ app.post("/login", login);
 
 // maternal db creation
 app.use("/maternal-health", requireAuth, maternalHealth);
+app.use("/post-delivery",postDeliveryRouter);
 app.use("/dashboard",dashboard, survey);
 
 

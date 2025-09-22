@@ -62,26 +62,30 @@ def _infer_target_names_from_pipeline(clf_pipeline) -> List[str]:
 
 
 def _build_proba_array(clf_pipeline, sample_df: pd.DataFrame) -> pd.DataFrame:
-    proba_list = clf_pipeline.predict_proba(sample_df)
-    prob_cols = []
-    for i, p in enumerate(proba_list):
-        if p.ndim != 2:
-            raise RuntimeError(f"Unexpected proba output shape for label {i}: {p.shape}")
-        if p.shape[1] == 2:
-            prob_1 = p[:, 1]
-        else:
-            try:
-                est = clf_pipeline.named_steps['clf'].estimators_[i]
-                classes = getattr(est, "classes_", None)
-                if classes is None:
-                    prob_1 = np.zeros(p.shape[0])
-                else:
-                    prob_1 = np.ones(p.shape[0]) if classes[0] == 1 else np.zeros(p.shape[0])
-            except Exception:
-                prob_1 = np.zeros(p.shape[0])
-        prob_cols.append(prob_1)
+    """Handle both list-of-arrays and single 2D array outputs from predict_proba."""
+    proba = clf_pipeline.predict_proba(sample_df)
 
-    prob_array = np.column_stack(prob_cols) if prob_cols else np.zeros((len(sample_df), 0))
+    # Case A: list of arrays, one per label
+    if isinstance(proba, list):
+        prob_cols = []
+        for i, p in enumerate(proba):
+            if p.ndim == 2 and p.shape[1] == 2:
+                prob_1 = p[:, 1]
+            else:
+                prob_1 = np.zeros(p.shape[0])
+            prob_cols.append(prob_1)
+        prob_array = np.column_stack(prob_cols)
+
+    # Case B: single 2D array (n_samples, n_labels)
+    elif isinstance(proba, np.ndarray):
+        if proba.ndim == 2:
+            prob_array = proba
+        else:  # rare edge case, reshape
+            prob_array = proba.reshape(-1, 1)
+    else:
+        raise RuntimeError(f"Unexpected predict_proba output type: {type(proba)}")
+
+    # column names
     try:
         names = _infer_target_names_from_pipeline(clf_pipeline)
         if len(names) != prob_array.shape[1]:
