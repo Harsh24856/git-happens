@@ -10,6 +10,7 @@ import Feed from "./Components/Feed";
 import UserDashboard from "./Components/UserDashboard";
 import PrePegOp from "./Components/PrePegOp";
 import PostDel from "./Components/PostDel";
+import ComputerDidiDemo from "./Components/ComputerDidiDemo"; 
 
 
 export default function App() {
@@ -63,7 +64,8 @@ export default function App() {
           element = {
             <PostDel user = {user} />
           }
-      />        
+      />   
+      <Route path="/computer-didi" element={<ComputerDidiDemo />} />     
       </Routes>  
     </Router>
   );
