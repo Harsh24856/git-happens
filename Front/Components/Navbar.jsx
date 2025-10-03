@@ -137,7 +137,7 @@ export default function Navbar({ user, setUser }) {
                           role="menuitem"
                           onClick={() => {
                             setOpen(false);
-                            navigate("/user-dashboard");
+                            navigate("/supervisor-dashboard");
                           }}
                           className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3"
                         >

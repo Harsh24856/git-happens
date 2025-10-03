@@ -19,248 +19,253 @@ export default function FieldGuide() {
     overview: {
       title: "Field Worker Guide Overview",
       content: `
-# Welcome to the Maternal Health Screening System
+Welcome to the Maternal Health Screening System
 
 This guide will help you effectively use the offline-first maternal health screening and counseling system designed for serving underserved pregnant women in BPL households.
 
-## Key Objectives
+Key Objectives:
 - Deliver risk screening and counseling to underserved communities
 - Provide culturally sensitive health education
 - Identify high-risk cases for immediate referral
 - Maintain accurate health records for government integration
 
-## System Capabilities
-- **Offline-First**: Works without internet connectivity
-- **AI-Powered**: On-device risk assessment and recommendations
-- **Cultural Sensitivity**: Appropriate content for local communities
-- **Government Integration**: Syncs with health systems when online
+System Capabilities:
+- Offline-First: Works without internet connectivity
+- AI-Powered: On-device risk assessment and recommendations
+- Cultural Sensitivity: Appropriate content for local communities
+- Government Integration: Syncs with health systems when online
 
-## Your Role as a Field Worker
+Your Role as a Field Worker:
 You are the critical link between technology and community health, bringing essential maternal care directly to women who need it most.
       `
     },
+
     screening: {
       title: "Screening Process Guidelines",
       content: `
-# Maternal Health Screening Process
+Maternal Health Screening Process
 
-## Pre-Delivery Screening Workflow
+Pre-Delivery Screening Workflow
 
-### 1. Initial Assessment
+1. Initial Assessment
 - Verify patient identity and basic information
 - Confirm pregnancy status and gestational age
 - Review previous pregnancy history if applicable
 
-### 2. Health Data Collection
-- **Vital Signs**: Blood pressure, weight, temperature
-- **Medical History**: Previous conditions, family history
-- **Current Symptoms**: Any concerning symptoms or complaints
-- **Social Factors**: Living conditions, support system
+2. Health Data Collection
+- Vital Signs: blood pressure, weight, temperature
+- Medical History: previous conditions, family history
+- Current Symptoms: any concerning symptoms or complaints
+- Social Factors: living conditions, support system
 
-### 3. Risk Factor Identification
+3. Risk Factor Identification
 The system will automatically flag:
-- High blood pressure (>140/90)
-- Extreme maternal age (<18 or >35)
+- High blood pressure (greater than 140/90)
+- Extreme maternal age (less than 18 or greater than 35)
 - Previous pregnancy complications
 - Multiple pregnancies
 - Nutritional deficiencies
 
-### 4. Immediate Actions
+4. Immediate Actions
 - Review AI-generated risk assessment
 - Provide appropriate counseling based on risk level
 - Schedule follow-up appointments
 - Initiate referrals for high-risk cases
 
-## Post-Delivery Screening
+Post-Delivery Screening
 
-### 1. Recovery Assessment
+1. Recovery Assessment
 - Physical recovery progress
 - Breastfeeding status and challenges
 - Mental health screening
 - Family planning counseling
 
-### 2. Newborn Health Check
+2. Newborn Health Check
 - Basic newborn assessment
 - Vaccination schedule review
 - Growth monitoring setup
       `
     },
+
     "risk-assessment": {
       title: "Understanding Risk Assessment",
       content: `
-# AI-Powered Risk Assessment System
+AI-Powered Risk Assessment System
 
-## Risk Categories
+Risk Categories
 
-### Low Risk (Green)
+Low Risk (Green)
 - Normal vital signs
 - No significant medical history
 - Regular prenatal care
-- **Action**: Routine follow-up, standard counseling
+Action: routine follow-up, standard counseling
 
-### Medium Risk (Yellow)
+Medium Risk (Yellow)
 - Minor risk factors present
 - Requires closer monitoring
-- **Action**: Increased follow-up frequency, targeted counseling
+Action: increased follow-up frequency, targeted counseling
 
-### High Risk (Red)
+High Risk (Red)
 - Significant risk factors identified
 - Immediate medical attention needed
-- **Action**: Urgent referral, supervisor notification
+Action: urgent referral, supervisor notification
 
-## Key Risk Indicators
+Key Risk Indicators
 
-### Maternal Factors
-- Age extremes (<18 or >35 years)
+Maternal Factors
+- Age extremes (under 18 or over 35 years)
 - Previous pregnancy complications
 - Chronic medical conditions
 - Substance use history
 
-### Pregnancy-Related Factors
+Pregnancy-Related Factors
 - Multiple pregnancies (twins, triplets)
 - Previous preterm births
 - Gestational diabetes history
 - Hypertensive disorders
 
-### Social Risk Factors
+Social Risk Factors
 - Limited access to healthcare
 - Poor nutritional status
 - Lack of family support
 - Economic hardship
 
-## Using Risk Scores
+Using Risk Scores
 The AI system provides:
-- **Overall Risk Score**: 0-100 scale
-- **Specific Risk Probabilities**: For individual complications
-- **Recommended Actions**: Based on risk level
-- **Follow-up Schedule**: Automated scheduling suggestions
+- Overall risk score on a 0-100 scale
+- Specific risk probabilities for individual complications
+- Recommended actions based on risk level
+- Follow-up schedule suggestions
       `
     },
+
     counseling: {
       title: "Culturally Sensitive Counseling",
       content: `
-# Counseling Guidelines for Field Workers
+Counseling Guidelines for Field Workers
 
-## Cultural Sensitivity Principles
+Cultural Sensitivity Principles
 
-### 1. Respect Local Customs
+1. Respect Local Customs
 - Understand community beliefs about pregnancy
 - Respect traditional practices that don't harm health
 - Address misconceptions gently and respectfully
 
-### 2. Language and Communication
+2. Language and Communication
 - Use simple, clear language
 - Avoid medical jargon
 - Employ visual aids and animations when available
 - Ensure privacy and confidentiality
 
-### 3. Family Involvement
+3. Family Involvement
 - Include family members when appropriate
 - Address concerns of mothers-in-law and husbands
 - Respect family decision-making processes
 
-## Key Counseling Topics
+Key Counseling Topics
 
-### Nutrition During Pregnancy
+Nutrition During Pregnancy
 - Importance of iron-rich foods
 - Folic acid supplementation
 - Safe food practices
 - Managing nausea and food aversions
 
-### Warning Signs to Watch For
+Warning Signs to Watch For
 - Severe headaches or vision changes
 - Heavy bleeding
 - Severe abdominal pain
 - Decreased fetal movement
 - Signs of infection
 
-### Birth Preparedness
+Birth Preparedness
 - Importance of skilled birth attendance
 - Emergency transportation planning
 - Essential supplies for delivery
 - Postpartum care planning
 
-### Family Planning
+Family Planning
 - Spacing between pregnancies
 - Available contraceptive methods
 - Importance of preconception care
 
-## Using Educational Animations
+Using Educational Animations
 - Select culturally appropriate content
 - Ensure animations match local context
 - Use animations to explain complex concepts
 - Follow up with discussion and questions
       `
     },
+
     referrals: {
       title: "Referrals and Follow-up Management",
       content: `
-# Referral and Follow-up System
+Referral and Follow-up System
 
-## When to Refer Immediately
+When to Refer Immediately
 
-### Emergency Referrals (Call Supervisor)
-- Severe hypertension (>160/110)
+Emergency Referrals (call supervisor)
+- Severe hypertension (greater than 160/110)
 - Active bleeding
-- Signs of preeclampsia/eclampsia
-- Severe anemia (Hb <7 g/dl)
+- Signs of preeclampsia or eclampsia
+- Severe anemia (hemoglobin less than 7 g/dl)
 - Mental health crisis
 
-### Urgent Referrals (Within 24 hours)
-- Moderate hypertension (140-159/90-109)
+Urgent Referrals (within 24 hours)
+- Moderate hypertension (140-159 / 90-109)
 - Suspected gestational diabetes
 - Persistent vomiting
 - Signs of depression
 - Fetal growth concerns
 
-### Routine Referrals (Within 1 week)
+Routine Referrals (within 1 week)
 - First prenatal visit
 - Routine follow-up scheduling
 - Vaccination needs
 - Family planning counseling
 
-## Referral Process
+Referral Process
 
-### 1. Document the Case
+1. Document the Case
 - Complete risk assessment
 - Note specific concerns
 - Include vital signs and symptoms
-- Add your clinical observations
+- Add clinical observations
 
-### 2. Contact Appropriate Level
-- **Emergency**: Call supervisor immediately
-- **Urgent**: Use priority communication channel
-- **Routine**: Standard referral form
+2. Contact Appropriate Level
+- Emergency: call supervisor immediately
+- Urgent: use priority communication channel
+- Routine: standard referral form
 
-### 3. Follow-up Tracking
+3. Follow-up Tracking
 - Schedule return visit
 - Set reminder for follow-up
 - Track referral outcomes
 - Update patient records
 
-## Government System Integration
+Government System Integration
 
-### Data Synchronization
+Data Synchronization
 - Upload patient data when online
 - Sync referral status updates
 - Download new protocols and guidelines
 - Report system metrics
 
-### Compliance Requirements
+Compliance Requirements
 - Maintain accurate records
 - Follow reporting schedules
 - Ensure data privacy
 - Complete required training modules
       `
     },
+
     "offline-mode": {
       title: "Offline Operations Guide",
       content: `
-# Working Offline: Complete Guide
+Working Offline: Complete Guide
 
-## Offline Capabilities
+Offline Capabilities
 
-### What Works Offline
+What Works Offline
 - Complete patient screening and assessment
 - AI-powered risk analysis
 - Educational content and animations
@@ -268,152 +273,153 @@ The AI system provides:
 - Follow-up scheduling
 - Basic reporting functions
 
-### What Requires Internet
+What Requires Internet
 - Data synchronization with government systems
 - Software updates and new content
 - Supervisor communication (unless using SMS)
 - Real-time referral coordination
 
-## Data Management
+Data Management
 
-### Local Storage
+Local Storage
 - Patient records stored securely on device
 - Encrypted data protection
 - Automatic backup creation
 - Storage capacity monitoring
 
-### Synchronization Process
-1. **Connect to Internet**: WiFi or mobile data
-2. **Automatic Sync**: System uploads pending data
-3. **Download Updates**: New protocols, content updates
-4. **Conflict Resolution**: Handle any data conflicts
-5. **Verification**: Confirm successful sync
+Synchronization Process
+1. Connect to the internet (WiFi or mobile data)
+2. Automatic sync uploads pending data
+3. Download updates: new protocols and content
+4. Conflict resolution for any data conflicts
+5. Verification: confirm successful sync
 
-## Best Practices for Offline Work
+Best Practices for Offline Work
 
-### Daily Routine
+Daily Routine
 - Start day with full battery charge
 - Check available storage space
 - Review scheduled appointments
 - Prepare necessary forms and materials
 
-### Data Entry
+Data Entry
 - Complete all fields accurately
 - Save frequently during data entry
 - Use standardized terminology
 - Double-check critical information
 
-### Battery Management
+Battery Management
 - Carry portable charger
 - Use power-saving mode when needed
 - Close unnecessary applications
 - Plan charging during breaks
 
-## Troubleshooting Offline Issues
+Troubleshooting Offline Issues
 
-### Common Problems
-- **Storage Full**: Delete old synced records
-- **Battery Low**: Use power-saving features
-- **App Crashes**: Restart application, check data integrity
-- **Slow Performance**: Clear cache, restart device
+Common Problems
+- Storage full: delete old synced records
+- Battery low: use power-saving features
+- App crashes: restart application and check data integrity
+- Slow performance: clear cache and restart device
 
-### Data Recovery
+Data Recovery
 - Access automatic backups
 - Use data recovery tools
 - Contact technical support
 - Maintain paper backup for critical cases
       `
     },
+
     troubleshooting: {
       title: "Technical Troubleshooting",
       content: `
-# Technical Support and Troubleshooting
+Technical Support and Troubleshooting
 
-## Common Technical Issues
+Common Technical Issues
 
-### Application Problems
+Application Problems
 
-#### App Won't Start
+App Won't Start
 1. Restart the device
 2. Check available storage (need 500MB minimum)
 3. Clear app cache
 4. Reinstall if necessary
 
-#### Slow Performance
+Slow Performance
 1. Close other applications
 2. Clear temporary files
 3. Restart device
 4. Check for software updates
 
-#### Data Entry Issues
+Data Entry Issues
 1. Ensure all required fields are completed
 2. Check data format (dates, numbers)
 3. Save frequently
 4. Use standardized terminology
 
-### Hardware Issues
+Hardware Issues
 
-#### Tablet Problems
-- **Screen Issues**: Clean screen, check for cracks
-- **Battery Problems**: Check charging cable, battery health
-- **Storage Issues**: Delete old files, clear cache
-- **Connectivity**: Check WiFi/mobile data settings
+Tablet Problems
+- Screen issues: clean screen and check for cracks
+- Battery problems: check charging cable and battery health
+- Storage issues: delete old files and clear cache
+- Connectivity: check WiFi and mobile data settings
 
-#### Peripheral Devices
-- **Blood Pressure Monitor**: Check batteries, calibration
-- **Weight Scale**: Ensure level surface, check batteries
-- **Thermometer**: Clean sensor, check batteries
+Peripheral Devices
+- Blood pressure monitor: check batteries and calibration
+- Weight scale: ensure level surface and check batteries
+- Thermometer: clean sensor and check batteries
 
-## Data Backup and Recovery
+Data Backup and Recovery
 
-### Automatic Backups
+Automatic Backups
 - Daily local backups created automatically
 - Weekly cloud backup when online
 - Critical data backed up immediately
 - Recovery options available for 30 days
 
-### Manual Backup Process
+Manual Backup Process
 1. Go to Settings > Data Management
 2. Select "Create Backup"
-3. Choose backup location (local/cloud)
+3. Choose backup location (local or cloud)
 4. Verify backup completion
 5. Test restore process monthly
 
-## Getting Help
+Getting Help
 
-### Self-Help Resources
+Self-Help Resources
 - Built-in help documentation
 - Video tutorials (when online)
 - FAQ section
 - Troubleshooting wizard
 
-### Contact Support
-- **Technical Issues**: Use in-app support chat
-- **Medical Questions**: Contact supervisor
-- **Emergency**: Use emergency contact system
-- **Training**: Schedule refresher sessions
+Contact Support
+- Technical issues: use in-app support chat
+- Medical questions: contact supervisor
+- Emergency: use emergency contact system
+- Training: schedule refresher sessions
 
-### Escalation Process
-1. **Level 1**: Self-troubleshooting (15 minutes)
-2. **Level 2**: Peer support (30 minutes)
-3. **Level 3**: Technical support (1 hour)
-4. **Level 4**: Supervisor intervention (immediate)
+Escalation Process
+1. Level 1: self-troubleshooting (15 minutes)
+2. Level 2: peer support (30 minutes)
+3. Level 3: technical support (1 hour)
+4. Level 4: supervisor intervention (immediate)
 
-## Preventive Maintenance
+Preventive Maintenance
 
-### Daily Checks
+Daily Checks
 - Battery level and charging
 - Available storage space
 - App functionality test
 - Peripheral device status
 
-### Weekly Maintenance
+Weekly Maintenance
 - Clear cache and temporary files
 - Update software when online
 - Backup critical data
 - Clean device and peripherals
 
-### Monthly Reviews
+Monthly Reviews
 - Performance assessment
 - Training needs evaluation
 - Equipment condition check
@@ -451,8 +457,8 @@ The AI system provides:
                     onClick={() => setSelectedSection(section.id)}
                     className={`w-full text-left p-3 rounded-lg transition-colors duration-200 flex items-center ${
                       selectedSection === section.id
-                        ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                        : 'hover:bg-gray-100 text-gray-700'
+                        ? "bg-blue-100 text-blue-700 border border-blue-200"
+                        : "hover:bg-gray-100 text-gray-700"
                     }`}
                   >
                     <span className="text-lg mr-3">{section.icon}</span>
@@ -464,13 +470,13 @@ The AI system provides:
               <div className="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                 <h4 className="font-semibold text-yellow-800 mb-2">Quick Actions</h4>
                 <div className="space-y-2">
-                  <button 
+                  <button
                     onClick={() => navigate("/pre-peg")}
                     className="w-full text-left text-sm text-yellow-700 hover:text-yellow-800 p-2 hover:bg-yellow-100 rounded"
                   >
                     → Start Pre-Delivery Screening
                   </button>
-                  <button 
+                  <button
                     onClick={() => navigate("/post-del")}
                     className="w-full text-left text-sm text-yellow-700 hover:text-yellow-800 p-2 hover:bg-yellow-100 rounded"
                   >
@@ -482,7 +488,7 @@ The AI system provides:
 
             {/* Main Content */}
             <div className="flex-1 p-8">
-              <div className="prose max-w-none">
+              <div className="max-w-none">
                 <h1 className="text-3xl font-bold text-gray-900 mb-6">
                   {content[selectedSection].title}
                 </h1>
@@ -493,13 +499,13 @@ The AI system provides:
 
               {/* Action Buttons */}
               <div className="mt-8 flex gap-4">
-                <button 
+                <button
                   onClick={() => navigate("/pre-peg")}
                   className="px-6 py-3 bg-gradient-to-r from-pink-500 to-red-500 text-white rounded-lg hover:from-pink-600 hover:to-red-600 transition-colors font-medium"
                 >
                   Start Pre-Delivery Screening
                 </button>
-                <button 
+                <button
                   onClick={() => navigate("/post-del")}
                   className="px-6 py-3 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:from-blue-600 hover:to-purple-600 transition-colors font-medium"
                 >

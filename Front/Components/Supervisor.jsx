@@ -14,7 +14,20 @@ export default function SupervisorDashboard({ user }) {
   const [last20Loading, setLast20Loading] = useState(true);
   const [last20Error, setLast20Error] = useState("");
 
-  // Redirect to signin if no user (same as PostDelivery)
+  // Add Worker modal state
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [addForm, setAddForm] = useState({
+    name: "",
+    area: "",
+    status: "active", // active | inactive | offline
+    deviceStatus: "online", // online | offline
+    patientsToday: 0,
+    highRiskCases: 0,
+  });
+  const [addError, setAddError] = useState("");
+  const [addSubmitting, setAddSubmitting] = useState(false);
+
+  // Redirect to signin if no user
   if (!user) return <Navigate to="/signin" replace />;
 
   useEffect(() => {
@@ -119,7 +132,7 @@ export default function SupervisorDashboard({ user }) {
     });
   }
 
-  // load last 20 insertions (uses same auth header pattern)
+  // load last 20 insertions
   async function loadLast20() {
     setLast20Loading(true);
     setLast20Error("");
@@ -162,6 +175,90 @@ export default function SupervisorDashboard({ user }) {
     }
   };
 
+  // Add worker helpers
+  function resetAddForm() {
+    setAddForm({
+      name: "",
+      area: "",
+      status: "active",
+      deviceStatus: "online",
+      patientsToday: 0,
+      highRiskCases: 0,
+    });
+    setAddError("");
+  }
+
+  function validateAddForm() {
+    if (!addForm.name.trim()) return "Name is required";
+    if (!addForm.area.trim()) return "Area is required";
+    if (!["active", "inactive", "offline"].includes(addForm.status)) return "Invalid status";
+    if (!["online", "offline"].includes(addForm.deviceStatus)) return "Invalid device status";
+    if (isNaN(addForm.patientsToday) || addForm.patientsToday < 0) return "Patients Today must be 0 or more";
+    if (isNaN(addForm.highRiskCases) || addForm.highRiskCases < 0) return "High Risk Cases must be 0 or more";
+    return null;
+  }
+
+  async function submitAddWorker(e) {
+    e && e.preventDefault();
+    setAddError("");
+    const validationErr = validateAddForm();
+    if (validationErr) {
+      setAddError(validationErr);
+      return;
+    }
+
+    const newWorkerPayload = {
+      name: addForm.name.trim(),
+      area: addForm.area.trim(),
+      status: addForm.status,
+      deviceStatus: addForm.deviceStatus,
+      patientsToday: Number(addForm.patientsToday),
+      highRiskCases: Number(addForm.highRiskCases),
+    };
+
+    // optimistic UI: create a temporary id
+    const tempId = `temp-${Date.now()}`;
+    const optimisticWorker = { id: tempId, lastSync: new Date().toISOString(), ...newWorkerPayload };
+
+    setAddSubmitting(true);
+    setFieldWorkers((prev) => [optimisticWorker, ...prev]);
+    setShowAddModal(false);
+
+    try {
+      const token = localStorage.getItem("token") || "";
+      const res = await fetch(`${API_BASE}/supervisor/fieldworkers`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+        body: JSON.stringify(newWorkerPayload),
+      });
+
+      if (!res.ok) {
+        // remove optimistic item
+        setFieldWorkers((prev) => prev.filter((w) => w.id !== tempId));
+        const errText = await res.text().catch(() => res.statusText || "Failed");
+        setAddError(`Server error: ${res.status} ${errText}`);
+        return;
+      }
+
+      const created = await res.json();
+      // replace optimistic item with server-provided item (or merge)
+      setFieldWorkers((prev) =>
+        prev.map((w) => (w.id === tempId ? { ...created, lastSync: created.lastSync || new Date().toISOString() } : w))
+      );
+      resetAddForm();
+    } catch (err) {
+      // fallback: remove optimistic and show error
+      setFieldWorkers((prev) => prev.filter((w) => w.id !== tempId));
+      setAddError(err.message || "Failed to add worker");
+    } finally {
+      setAddSubmitting(false);
+    }
+  }
+
+  // Tabs / helpers for colors (avoid dynamic Tailwind classes)
   const tabs = [
     { id: "overview", title: "Overview", icon: "📊" },
     { id: "alerts", title: "Alerts", icon: "🚨" },
@@ -195,6 +292,28 @@ export default function SupervisorDashboard({ user }) {
         return "gray";
     }
   };
+
+  function statusBadgeClass(status) {
+    // returns "bg-xxx-100 text-xxx-700" strings (hard-coded for Tailwind)
+    const color = getStatusColor(status);
+    if (color === "green") return "bg-green-100 text-green-700";
+    if (color === "red") return "bg-red-100 text-red-700";
+    if (color === "yellow") return "bg-yellow-100 text-yellow-700";
+    return "bg-gray-100 text-gray-700";
+  }
+
+  function deviceBadgeClass(deviceStatus) {
+    if (deviceStatus === "online") return "bg-green-100 text-green-700";
+    if (deviceStatus === "offline") return "bg-red-100 text-red-700";
+    return "bg-gray-100 text-gray-700";
+  }
+
+  function alertTypeClass(type) {
+    const color = getAlertColor(type);
+    if (color === "red") return "bg-red-100 text-red-700 border-red-400";
+    if (color === "orange") return "bg-orange-100 text-orange-700 border-orange-400";
+    return "bg-blue-100 text-blue-700 border-blue-400";
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 py-8">
@@ -275,13 +394,7 @@ export default function SupervisorDashboard({ user }) {
                     {alerts.slice(0, 3).map((alert) => (
                       <div
                         key={alert.id}
-                        className={`p-3 border-l-4 ${
-                          getAlertColor(alert.type) === "red"
-                            ? "border-red-400 bg-red-50"
-                            : getAlertColor(alert.type) === "orange"
-                            ? "border-orange-400 bg-orange-50"
-                            : "border-blue-400 bg-blue-50"
-                        } rounded-r-lg`}
+                        className={`p-3 border-l-4 ${alertTypeClass(alert.type)} rounded-r-lg`}
                       >
                         <div className="flex justify-between items-start">
                           <div>
@@ -325,26 +438,10 @@ export default function SupervisorDashboard({ user }) {
                       <div className="flex justify-between items-start">
                         <div className="flex-1">
                           <div className="flex items-center gap-2 mb-2">
-                            <span
-                              className={`px-2 py-1 text-xs font-medium rounded-full ${
-                                getAlertColor(alert.type) === "red"
-                                  ? "bg-red-100 text-red-700"
-                                  : getAlertColor(alert.type) === "orange"
-                                  ? "bg-orange-100 text-orange-700"
-                                  : "bg-blue-100 text-blue-700"
-                              }`}
-                            >
+                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${alertTypeClass(alert.type).split(" ").slice(0,2).join(" ")}`}>
                               {alert.type.toUpperCase()}
                             </span>
-                            <span
-                              className={`px-2 py-1 text-xs font-medium rounded-full ${
-                                getStatusColor(alert.status) === "green"
-                                  ? "bg-green-100 text-green-700"
-                                  : getStatusColor(alert.status) === "red"
-                                  ? "bg-red-100 text-red-700"
-                                  : "bg-yellow-100 text-yellow-700"
-                              }`}
-                            >
+                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${statusBadgeClass(alert.status)}`}>
                               {alert.status.toUpperCase()}
                             </span>
                           </div>
@@ -373,7 +470,13 @@ export default function SupervisorDashboard({ user }) {
               <div className="space-y-4">
                 <div className="flex justify-between items-center">
                   <h3 className="text-lg font-semibold text-gray-900">Field Worker Status</h3>
-                  <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
+                  <button
+                    onClick={() => {
+                      resetAddForm();
+                      setShowAddModal(true);
+                    }}
+                    className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                  >
                     Add New Worker
                   </button>
                 </div>
@@ -385,15 +488,15 @@ export default function SupervisorDashboard({ user }) {
                         <div className="flex-1">
                           <div className="flex items-center gap-3 mb-2">
                             <h4 className="text-lg font-semibold text-gray-900">{worker.name}</h4>
-                            <span className={`px-2 py-1 text-xs font-medium rounded-full bg-${getStatusColor(worker.status)}-100 text-${getStatusColor(worker.status)}-700`}>
+                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${statusBadgeClass(worker.status)}`}>
                               {worker.status.toUpperCase()}
                             </span>
-                            <span className={`px-2 py-1 text-xs font-medium rounded-full bg-${worker.deviceStatus === 'online' ? 'green' : 'red'}-100 text-${worker.deviceStatus === 'online' ? 'green' : 'red'}-700`}>
+                            <span className={`px-2 py-1 text-xs font-medium rounded-full ${deviceBadgeClass(worker.deviceStatus)}`}>
                               {worker.deviceStatus.toUpperCase()}
                             </span>
                           </div>
                           <p className="text-gray-600 mb-3">Area: {worker.area}</p>
-                          
+
                           <div className="grid grid-cols-3 gap-4 text-sm">
                             <div>
                               <span className="text-gray-500">Patients Today:</span>
@@ -405,11 +508,11 @@ export default function SupervisorDashboard({ user }) {
                             </div>
                             <div>
                               <span className="text-gray-500">Last Sync:</span>
-                              <span className="font-medium ml-2">{new Date(worker.lastSync).toLocaleTimeString()}</span>
+                              <span className="font-medium ml-2">{worker.lastSync ? new Date(worker.lastSync).toLocaleTimeString() : "-"}</span>
                             </div>
                           </div>
                         </div>
-                        
+
                         <div className="flex gap-2">
                           <button className="px-3 py-1 bg-blue-100 text-blue-700 text-sm rounded hover:bg-blue-200">
                             Contact
@@ -603,6 +706,127 @@ export default function SupervisorDashboard({ user }) {
           </div>
         </div>
       </div>
+
+      {/* ---------- Add Worker Modal ---------- */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
+          <div
+            className="fixed inset-0 bg-black/40"
+            onClick={() => {
+              setShowAddModal(false);
+            }}
+          />
+          <div className="relative max-w-2xl w-full bg-white rounded-lg shadow-lg border p-6 z-10">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold">Add New Field Worker</h3>
+              <button
+                onClick={() => setShowAddModal(false)}
+                className="text-gray-500 hover:text-gray-700"
+                aria-label="Close"
+              >
+                ✕
+              </button>
+            </div>
+
+            <form onSubmit={submitAddWorker} className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Full Name</label>
+                  <input
+                    type="text"
+                    value={addForm.name}
+                    onChange={(e) => setAddForm((s) => ({ ...s, name: e.target.value }))}
+                    className="mt-1 w-full p-2 border border-gray-300 rounded-lg"
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Area</label>
+                  <input
+                    type="text"
+                    value={addForm.area}
+                    onChange={(e) => setAddForm((s) => ({ ...s, area: e.target.value }))}
+                    className="mt-1 w-full p-2 border border-gray-300 rounded-lg"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Status</label>
+                  <select
+                    value={addForm.status}
+                    onChange={(e) => setAddForm((s) => ({ ...s, status: e.target.value }))}
+                    className="mt-1 w-full p-2 border border-gray-300 rounded-lg"
+                  >
+                    <option value="active">Active</option>
+                    <option value="inactive">Inactive</option>
+                    <option value="offline">Offline</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Device Status</label>
+                  <select
+                    value={addForm.deviceStatus}
+                    onChange={(e) => setAddForm((s) => ({ ...s, deviceStatus: e.target.value }))}
+                    className="mt-1 w-full p-2 border border-gray-300 rounded-lg"
+                  >
+                    <option value="online">Online</option>
+                    <option value="offline">Offline</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Patients Today</label>
+                  <input
+                    type="number"
+                    min="0"
+                    value={addForm.patientsToday}
+                    onChange={(e) => setAddForm((s) => ({ ...s, patientsToday: Number(e.target.value) }))}
+                    className="mt-1 w-full p-2 border border-gray-300 rounded-lg"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700">High Risk Cases</label>
+                <input
+                  type="number"
+                  min="0"
+                  value={addForm.highRiskCases}
+                  onChange={(e) => setAddForm((s) => ({ ...s, highRiskCases: Number(e.target.value) }))}
+                  className="mt-1 w-40 p-2 border border-gray-300 rounded-lg"
+                />
+              </div>
+
+              {addError && <div className="text-red-600 text-sm">{addError}</div>}
+
+              <div className="flex justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowAddModal(false);
+                  }}
+                  className="px-4 py-2 bg-gray-100 rounded-lg hover:bg-gray-200"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={addSubmitting}
+                  className={`px-4 py-2 rounded-lg text-white ${addSubmitting ? "bg-gray-400" : "bg-blue-600 hover:bg-blue-700"}`}
+                >
+                  {addSubmitting ? "Adding..." : "Add Worker"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     </div>
   );
 }
