@@ -14,6 +14,14 @@ export default function SupervisorDashboard({ user }) {
   const [last20Loading, setLast20Loading] = useState(true);
   const [last20Error, setLast20Error] = useState("");
 
+  // Post-delivery list state
+  const [postDeliveries, setPostDeliveries] = useState([]);
+  const [pdLoading, setPdLoading] = useState(false);
+  const [pdError, setPdError] = useState("");
+  const [pdPage, setPdPage] = useState(1);
+  const [pdPageSize] = useState(25);
+  const [pdTotal, setPdTotal] = useState(0);
+
   // Add Worker modal state
   const [showAddModal, setShowAddModal] = useState(false);
   const [addForm, setAddForm] = useState({
@@ -35,6 +43,14 @@ export default function SupervisorDashboard({ user }) {
     loadLast20();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    // load post-delivery data only when that tab is active
+    if (activeTab === "postdeliveries") {
+      fetchPostDeliveries(pdPage, pdPageSize);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeTab, pdPage]);
 
   async function loadSupervisorData() {
     try {
@@ -258,12 +274,40 @@ export default function SupervisorDashboard({ user }) {
     }
   }
 
+  // fetch post-delivery data (paginated)
+  async function fetchPostDeliveries(page = 1, pageSize = 25) {
+    setPdLoading(true);
+    setPdError("");
+    try {
+      const token = localStorage.getItem("token") || "";
+      const offset = (page - 1) * pageSize;
+      const url = `${API_BASE}/post-delivery?limit=${pageSize}&offset=${offset}`;
+      const res = await fetch(url, {
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token ? `Bearer ${token}` : "",
+        },
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const json = await res.json();
+      // json expected: { ok: true, data: [...], total, limit, offset }
+      setPostDeliveries(json.data || []);
+      setPdTotal(Number(json.total || 0));
+    } catch (err) {
+      setPostDeliveries([]);
+      setPdError(err.message || "Failed to load post-deliveries");
+    } finally {
+      setPdLoading(false);
+    }
+  }
+
   // Tabs / helpers for colors (avoid dynamic Tailwind classes)
   const tabs = [
     { id: "overview", title: "Overview", icon: "📊" },
     { id: "alerts", title: "Alerts", icon: "🚨" },
     { id: "fieldworkers", title: "Field Workers", icon: "👩‍⚕️" },
     { id: "reports", title: "Reports", icon: "📈" },
+    { id: "postdeliveries", title: "Post-Delivery", icon: "🤱" },
     { id: "settings", title: "Settings", icon: "⚙️" },
   ];
 
@@ -337,7 +381,7 @@ export default function SupervisorDashboard({ user }) {
 
           {/* Navigation Tabs */}
           <div className="border-b border-gray-200">
-            <nav className="flex space-x-8 px-6">
+            <nav className="flex space-x-6 px-6 overflow-x-auto">
               {tabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -654,6 +698,100 @@ export default function SupervisorDashboard({ user }) {
                       </table>
                     </div>
                   )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === "postdeliveries" && (
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-lg font-semibold text-gray-900">Post-Delivery Records</h3>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => fetchPostDeliveries(pdPage, pdPageSize)}
+                      className="px-4 py-2 bg-blue-100 text-blue-700 rounded-lg text-sm"
+                    >
+                      Refresh
+                    </button>
+                    <div className="text-sm text-gray-600">
+                      Showing page {pdPage} — {pdTotal} total
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white border border-gray-200 rounded-lg p-4">
+                  {pdLoading ? (
+                    <div className="text-gray-600">⏳ Loading post-delivery records...</div>
+                  ) : pdError ? (
+                    <div className="text-red-600">⚠️ {pdError}</div>
+                  ) : postDeliveries.length === 0 ? (
+                    <div className="text-gray-600">No records found.</div>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="min-w-full text-sm text-left">
+                        <thead className="bg-gray-100 border-b">
+                          <tr>
+                            <th className="px-3 py-2">ID</th>
+                            <th className="px-3 py-2">Mother</th>
+                            <th className="px-3 py-2">Delivery Date</th>
+                            <th className="px-3 py-2">Child Kg</th>
+                            <th className="px-3 py-2">Complications</th>
+                            <th className="px-3 py-2">Child Diseases</th>
+                            <th className="px-3 py-2">Submitted At</th>
+                            <th className="px-3 py-2">External ID</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {postDeliveries.map((r) => {
+                            const created = r.created_at ? new Date(r.created_at) : null;
+                            const submitted = r.submitted_at ? new Date(r.submitted_at) : null;
+                            const diseases =
+                              Array.isArray(r.child_diseases_array) && r.child_diseases_array.length
+                                ? r.child_diseases_array.join(", ")
+                                : r.child_diseases || "-";
+                            return (
+                              <tr key={r.id} className="hover:bg-gray-50 border-b">
+                                <td className="px-3 py-2 align-top">{r.id}</td>
+                                <td className="px-3 py-2 align-top">{r.mother_name || "-"}</td>
+                                <td className="px-3 py-2 align-top">{r.delivery_date ? new Date(r.delivery_date).toLocaleDateString() : "-"}</td>
+                                <td className="px-3 py-2 align-top">{r.child_weight_kg ?? "-"}</td>
+                                <td className="px-3 py-2 align-top">{r.complications || "-"}</td>
+                                <td className="px-3 py-2 align-top">{diseases}</td>
+                                <td className="px-3 py-2 align-top">{submitted ? submitted.toLocaleString() : (created ? created.toLocaleString() : "-")}</td>
+                                <td className="px-3 py-2 align-top">{r.external_id || "-"}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {/* Pagination controls */}
+                  <div className="mt-4 flex items-center justify-between">
+                    <div className="text-sm text-gray-600">
+                      {pdTotal > 0 ? `Showing ${Math.min((pdPage - 1) * pdPageSize + 1, pdTotal)}–${Math.min(pdPage * pdPageSize, pdTotal)} of ${pdTotal}` : ""}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        onClick={() => setPdPage((p) => Math.max(1, p - 1))}
+                        disabled={pdPage === 1}
+                        className={`px-3 py-1 rounded-lg text-sm ${pdPage === 1 ? "bg-gray-100 text-gray-400" : "bg-white border border-gray-300 hover:bg-gray-50"}`}
+                      >
+                        Prev
+                      </button>
+                      <button
+                        onClick={() => {
+                          const maxPage = Math.max(1, Math.ceil(pdTotal / pdPageSize));
+                          setPdPage((p) => Math.min(maxPage, p + 1));
+                        }}
+                        disabled={pdPage * pdPageSize >= pdTotal}
+                        className={`px-3 py-1 rounded-lg text-sm ${pdPage * pdPageSize >= pdTotal ? "bg-gray-100 text-gray-400" : "bg-white border border-gray-300 hover:bg-gray-50"}`}
+                      >
+                        Next
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}

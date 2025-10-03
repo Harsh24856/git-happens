@@ -115,5 +115,109 @@ router.get("/:id", async (req, res) => {
     return res.status(500).json({ error: "Server error", detail: err.message });
   }
 });
+// GET /post-delivery
+router.get("/", async (req, res) => {
+  try {
+    // pagination params
+    const limitQuery = parseInt(req.query.limit, 10);
+    const offsetQuery = parseInt(req.query.offset, 10);
+    const pageQuery = parseInt(req.query.page, 10);
+    const pageSizeQuery = parseInt(req.query.pageSize, 10);
+
+    let limit = Number.isFinite(limitQuery) ? limitQuery : Number.isFinite(pageSizeQuery) ? pageSizeQuery : 100;
+    let offset = Number.isFinite(offsetQuery) ? offsetQuery : Number.isFinite(pageQuery) && Number.isFinite(pageSizeQuery)
+      ? (pageQuery - 1) * pageSizeQuery
+      : 0;
+
+    // sanitize / enforce caps
+    if (isNaN(limit) || limit <= 0) limit = 100;
+    if (limit > 1000) limit = 1000;
+    if (isNaN(offset) || offset < 0) offset = 0;
+
+    // filters
+    const search = req.query.search ? String(req.query.search).trim() : null;
+    const since = req.query.since ? String(req.query.since).trim() : null; // inclusive
+    const before = req.query.before ? String(req.query.before).trim() : null; // inclusive
+
+    // build WHERE clauses safely with params
+    const whereClauses = [];
+    const params = [];
+
+    if (search) {
+      params.push(`%${search}%`);
+      params.push(`%${search}%`);
+      params.push(`%${search}%`);
+      whereClauses.push(`(mother_name ILIKE $${params.length - 2} OR notes ILIKE $${params.length - 1} OR external_id ILIKE $${params.length})`);
+      // note: we pushed 3 params; parameter numbers set accordingly
+    }
+
+    if (since) {
+      // expect YYYY-MM-DD or full ISO
+      const d = new Date(since);
+      if (!Number.isNaN(d.getTime())) {
+        params.push(d.toISOString());
+        whereClauses.push(`created_at >= $${params.length}`);
+      }
+    }
+
+    if (before) {
+      const d = new Date(before);
+      if (!Number.isNaN(d.getTime())) {
+        // add one day to make "before" inclusive of the date provided if user passed date-only
+        params.push(d.toISOString());
+        whereClauses.push(`created_at <= $${params.length}`);
+      }
+    }
+
+    // base SQL - using window function to get total count
+    let sql = `
+      SELECT
+        *,
+        COUNT(*) OVER() AS total_count
+      FROM post_delivery
+    `;
+
+    if (whereClauses.length) {
+      sql += " WHERE " + whereClauses.join(" AND ");
+    }
+
+    sql += " ORDER BY created_at DESC";
+    // attach limit and offset params
+    params.push(limit);
+    params.push(offset);
+    sql += ` LIMIT $${params.length - 1} OFFSET $${params.length}`;
+
+    const { rows } = await db.query(sql, params);
+
+    if (!rows || rows.length === 0) {
+      return res.json({ ok: true, data: [], total: 0, limit, offset });
+    }
+
+    const total = parseInt(rows[0].total_count, 10) || 0;
+
+    // map results: parse child_diseases into array for frontend convenience
+    const data = rows.map((r) => {
+      const row = { ...r };
+      if (row.child_diseases && typeof row.child_diseases === "string") {
+        // split by comma, trim, remove empty values
+        row.child_diseases_array = row.child_diseases
+          .split(",")
+          .map((s) => s.trim())
+          .filter((s) => s.length);
+      } else {
+        row.child_diseases_array = [];
+      }
+      // ensure created_at and submitted_at are ISO strings
+      if (row.created_at) row.created_at = new Date(row.created_at).toISOString();
+      if (row.submitted_at) row.submitted_at = new Date(row.submitted_at).toISOString();
+      return row;
+    });
+
+    return res.json({ ok: true, data, total, limit, offset });
+  } catch (err) {
+    console.error("post_delivery LIST error:", err);
+    return res.status(500).json({ error: "Server error", detail: err.message });
+  }
+});
 
 module.exports = router;
