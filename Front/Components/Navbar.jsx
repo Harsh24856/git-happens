@@ -37,117 +37,151 @@ export default function Navbar({ user, setUser }) {
     }, [open]);
   
     return (
-      <nav className="grid grid-cols-3 items-center px-8 shadow-md bg-white sticky top-0 z-50 h-18">
-        {/* Brand (left) */}
-        <div
-    onClick={() => navigate("/")}
-    className="flex items-center gap-2 justify-self-start cursor-pointer select-none"
-  >
-    <img
-      src="/images/logo.svg"
-      alt="Maatri Care logo"
-      className="h-18 w-auto object-contain"  
-    />
-    <span className="text-2xl font-bold bg-gradient-to-r from-pink-500 to-blue-600 bg-clip-text text-transparent">MaatriCare</span>
-  </div>
-  
-        {/* Centered links (middle) */}
-        <ul className="justify-self-center hidden lg:flex space-x-6 text-gray-700 font-medium">
-          <li
-            className="hover:text-pink-600 cursor-pointer transition-colors duration-200"
-            onClick={() => navigate("/pre-peg")}
-          >
-            Pre-Delivery
-          </li>
-          <li
-            className="hover:text-pink-600 cursor-pointer transition-colors duration-200"
-            onClick={() => navigate("/post-del")}
-          >
-            Post-Delivery
-          </li>
-          <li
-            className="hover:text-pink-600 cursor-pointer transition-colors duration-200"
-            onClick={() => navigate("/field-guide")}
-          >
-            Field Guide
-          </li>
-          <li
-            className="hover:text-pink-600 cursor-pointer transition-colors duration-200"
-            onClick={() => navigate("/supervisor-dashboard")}
-          >
-            Supervisor
-          </li>
-        </ul>
-  
-        {/* Right side (profile / auth) */}
-        <div className="justify-self-end flex items-center space-x-4">
-          {user ? (
-            <div className="relative">
+      <nav className="bg-white/95 backdrop-blur-md shadow-lg sticky top-0 z-50 border-b border-gray-100">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16">
+            {/* Brand (left) */}
+            <div
+              onClick={() => navigate("/")}
+              className="flex items-center gap-3 cursor-pointer select-none group"
+            >
+              <div className="relative">
+                <img
+                  src="/images/logo.svg"
+                  alt="Maatri Care logo"
+                  className="h-10 w-auto object-contain transition-transform group-hover:scale-105"
+                />
+              </div>
+              <span className="text-2xl font-bold bg-gradient-to-r from-green-500 to-orange-500 bg-clip-text text-transparent">
+                मातृCare
+              </span>
+            </div>
+            
+            {/* Centered links (middle) - Desktop */}
+            <div className="hidden lg:flex items-center space-x-8">
               <button
-                ref={btnRef}
-                onClick={() => setOpen((o) => !o)}
-                className="flex items-center justify-center w-10 h-10 rounded-full border border-pink-200 bg-pink-50 hover:bg-pink-100 focus:outline-none focus:ring-2 focus:ring-pink-500"
-                aria-haspopup="menu"
-                aria-expanded={open}
-                aria-controls="profile-menu"
-                title="Account"
+                onClick={() => navigate("/pre-peg")}
+                className="text-gray-700 hover:text-green-600 font-medium transition-colors duration-200 relative group"
               >
-                {/* Profile icon */}
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-5 h-5 text-pink-700"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                >
-                  <path d="M20 21a8 8 0 0 0-16 0" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
+                Pre-Delivery
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-600 transition-all duration-200 group-hover:w-full"></span>
               </button>
-  
-              {open && (
-                <div
-                  id="profile-menu"
-                  ref={menuRef}
-                  role="menu"
-                  className="absolute right-0 mt-2 w-56 rounded-xl border border-gray-200 bg-white shadow-lg overflow-hidden"
-                >
-                  
-                  {/* Log Out */}
+              <button
+                onClick={() => navigate("/post-del")}
+                className="text-gray-700 hover:text-orange-600 font-medium transition-colors duration-200 relative group"
+              >
+                Post-Delivery
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-orange-600 transition-all duration-200 group-hover:w-full"></span>
+              </button>
+              <button
+                onClick={() => navigate("/field-guide")}
+                className="text-gray-700 hover:text-green-600 font-medium transition-colors duration-200 relative group"
+              >
+                Field Guide
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-green-600 transition-all duration-200 group-hover:w-full"></span>
+              </button>
+              <button
+                onClick={() => navigate("/feed")}
+                className="text-gray-700 hover:text-orange-600 font-medium transition-colors duration-200 relative group"
+              >
+                Health Feed
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-orange-600 transition-all duration-200 group-hover:w-full"></span>
+              </button>
+            </div>
+            
+            {/* Right side (profile / auth) */}
+            <div className="flex items-center space-x-4">
+              {user ? (
+                <div className="relative">
                   <button
-                    role="menuitem"
-                    onClick={() => {
-                      setOpen(false);
-                      handleSignOut();
-                    }}
-                    className="w-full text-left px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2"
+                    ref={btnRef}
+                    onClick={() => setOpen((o) => !o)}
+                    className="flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-green-50 to-orange-50 hover:from-green-100 hover:to-orange-100 transition-all duration-200 border border-green-200"
+                    aria-haspopup="menu"
+                    aria-expanded={open}
+                    aria-controls="profile-menu"
+                    title="Account"
                   >
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-green-500 to-orange-500 flex items-center justify-center">
+                      <span className="text-white font-semibold text-sm">
+                        {user.name ? user.name.charAt(0).toUpperCase() : 'U'}
+                      </span>
+                    </div>
+                    <span className="text-gray-700 font-medium hidden sm:block">
+                      {user.name || 'User'}
+                    </span>
                     <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      className="w-4 h-4"
-                      viewBox="0 0 24 24"
+                      className={`w-4 h-4 text-gray-500 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
                       fill="none"
                       stroke="currentColor"
-                      strokeWidth="2"
+                      viewBox="0 0 24 24"
                     >
-                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                      <path d="M16 17l5-5-5-5" />
-                      <path d="M21 12H9" />
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
-                    Log Out
+                  </button>
+                  
+                  {open && (
+                    <div
+                      id="profile-menu"
+                      ref={menuRef}
+                      role="menu"
+                      className="absolute right-0 mt-2 w-64 rounded-2xl border border-gray-200 bg-white shadow-xl overflow-hidden z-50"
+                    >
+                      <div className="p-4 border-b border-gray-100">
+                        <p className="font-semibold text-gray-900">{user.name || 'User'}</p>
+                        <p className="text-sm text-gray-500">{user.email || 'user@example.com'}</p>
+                      </div>
+                      
+                      <div className="py-2">
+                        <button
+                          role="menuitem"
+                          onClick={() => {
+                            setOpen(false);
+                            navigate("/user-dashboard");
+                          }}
+                          className="w-full text-left px-4 py-3 text-sm text-gray-700 hover:bg-gray-50 flex items-center gap-3"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
+                          Dashboard
+                        </button>
+                        
+                        <button
+                          role="menuitem"
+                          onClick={() => {
+                            setOpen(false);
+                            handleSignOut();
+                          }}
+                          className="w-full text-left px-4 py-3 text-sm text-red-600 hover:bg-red-50 flex items-center gap-3"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                          </svg>
+                          Sign Out
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ) : (
+                <div className="flex items-center space-x-3">
+                  <button
+                    onClick={() => navigate("/signin")}
+                    className="px-6 py-2 text-gray-700 font-medium hover:text-green-600 transition-colors duration-200"
+                  >
+                    Sign In
+                  </button>
+                  <button
+                    onClick={() => navigate("/signup")}
+                    className="px-6 py-2 bg-gradient-to-r from-green-500 to-orange-500 text-white rounded-full font-medium hover:from-green-600 hover:to-orange-600 transition-all duration-200 shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
+                  >
+                    Get Started
                   </button>
                 </div>
               )}
             </div>
-          ) : (
-            <button
-  onClick={() => navigate("/signin")}
-  className="px-5 py-2 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-full hover:from-orange-600 hover:to-orange-700 transition-all duration-200 shadow-md"
->
-  Sign In
-</button>
-          )}
+          </div>
         </div>
       </nav>
     );

@@ -7,6 +7,7 @@ const router = express.Router();
 const createTableSql = `
 CREATE TABLE IF NOT EXISTS post_delivery (
   id SERIAL PRIMARY KEY,
+  mother_name VARCHAR(255),
   delivery_date DATE NOT NULL,
   complications TEXT,
   child_weight_kg NUMERIC(6,3) NOT NULL CHECK (child_weight_kg > 0),
@@ -57,6 +58,7 @@ router.post("/", async (req, res) => {
   try {
     const body = req.body || {};
 
+    const mother_name = normalizeString(body.mother_name);
     const delivery_date = parseDateOrNull(body.delivery_date);
     const complications = normalizeString(body.complications);
     const child_weight_kg = parseFloatOrNull(body.child_weight_kg ?? body.child_weight);
@@ -74,12 +76,13 @@ router.post("/", async (req, res) => {
 
     const insertSql = `
       INSERT INTO post_delivery
-        (delivery_date, complications, child_weight_kg, child_diseases, notes, submitted_at, external_id)
-      VALUES ($1,$2,$3,$4,$5,$6,$7)
+        (mother_name, delivery_date, complications, child_weight_kg, child_diseases, notes, submitted_at, external_id)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
       RETURNING *;
     `;
 
     const values = [
+      mother_name,
       delivery_date,
       complications,
       child_weight_kg,

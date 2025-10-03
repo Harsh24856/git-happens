@@ -15,6 +15,8 @@ import GeminiSummary from "./Components/GeminiSummary";
 import ProtectedRoute from "./Components/ProtectedRoute";
 import FieldGuide from "./Components/Fieldguide";
 import SupervisorDashboard from "./Components/Supervisor";
+import PostDeliveryResult from "./Components/Res";
+
 
 export default function App() {
   const [user, setUser] = useState(null);
@@ -70,9 +72,10 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-
+<Route path="/post-delivery/result" element={<PostDeliveryResult />} />
         {/* Results pages (public) */}
-        <Route path="/pre-peg-op" element={<PrePegOp />} />       
+        <Route path="/pre-peg-op" element={<PrePegOp />} />   
+        <Route path="/gemini-summary" element={<GeminiSummary />} />        
         <Route path="/post-del" element={
             <ProtectedRoute user={user}>
               <PostDel user={user} />

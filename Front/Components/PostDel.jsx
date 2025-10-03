@@ -12,6 +12,7 @@ export default function PostDelivery({ user }) {
   }
 
   const [formData, setFormData] = useState({
+    mother_name: "",
     delivery_date: "",
     complications: "",
     child_weight: "",
@@ -33,6 +34,7 @@ export default function PostDelivery({ user }) {
 
   const validate = () => {
     const errors = [];
+    if (!formData.mother_name.trim()) errors.push("Mother's name");
     if (!formData.delivery_date) errors.push("Delivery date");
     if (!formData.child_weight || Number(formData.child_weight) <= 0) {
       errors.push("Child weight (positive)");
@@ -49,11 +51,15 @@ export default function PostDelivery({ user }) {
     }
 
     const payload = {
+      mother_name: formData.mother_name.trim(),
       delivery_date: formData.delivery_date,
-      complications: formData.complications.trim(),
+      complications: formData.complications.trim() || null,
       child_weight_kg: parseFloat(formData.child_weight),
-      child_diseases: formData.child_diseases,
-      notes: formData.notes.trim(),
+      child_diseases:
+        Array.isArray(formData.child_diseases) && formData.child_diseases.length
+          ? formData.child_diseases.map((s) => String(s).trim()).filter(Boolean)
+          : null,
+      notes: formData.notes.trim() || null,
       submitted_at: new Date().toISOString(),
     };
 
@@ -76,15 +82,28 @@ export default function PostDelivery({ user }) {
         return;
       }
 
-      navigate("/"); // Go back home
+      // Save the created record to localStorage as fallback, and navigate with state
+      try {
+        if (data.record) {
+          localStorage.setItem("lastPostDeliveryRecord", JSON.stringify(data.record));
+        }
+      } catch (err) {
+        // ignore localStorage errors
+        console.warn("Could not save record locally", err);
+      }
+
+      // Navigate to result page, pass record in state if available
+      navigate("/post-delivery/result", { state: { record: data.record || null } });
     } catch (err) {
       setSubmitting(false);
+      console.error("Submission error:", err);
       alert("Server error, please try again.");
     }
   };
 
   const resetForm = () =>
     setFormData({
+      mother_name: "",
       delivery_date: "",
       complications: "",
       child_weight: "",
@@ -97,7 +116,6 @@ export default function PostDelivery({ user }) {
       <div className="bg-white shadow-xl rounded-2xl overflow-hidden border border-orange-100">
         {/* Header with light background image (absolute layered) */}
         <div className="bg-[#ffe4e4] px-6 py-5 border-b border-orange-100 relative overflow-hidden">
-          {/* Background image layer — very light */}
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none"
@@ -110,27 +128,40 @@ export default function PostDelivery({ user }) {
               mixBlendMode: "normal",
             }}
           />
-          {/* optional tint overlay to make the image blend with the orange palette */}
           <div className="absolute inset-0 bg-orange-50/60 pointer-events-none" />
 
-          {/* Content (relative so it sits above bg layers) */}
           <h2 className="relative text-2xl font-semibold text-orange-700 flex items-center gap-3">
             <span className="inline-flex items-center justify-center h-10 w-10">
-              {/* Logo enlarged but limited so it won't grow the bar */}
               <img
                 src="/images/logo.svg"
                 alt="pregnancy icon"
                 className="max-h-8 w-auto object-contain"
               />
             </span>
-
             Post-Delivery Data Collection
           </h2>
 
-          <p className="relative text-sm text-orange-700/70 mt-1">Please fill in the details below carefully.</p>
+          <p className="relative text-sm text-orange-700/70 mt-1">
+            Please fill in the details below carefully.
+          </p>
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-5">
+          {/* Mother's Name */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">
+              Mother's Name
+            </label>
+            <input
+              type="text"
+              name="mother_name"
+              value={formData.mother_name}
+              onChange={handleChange}
+              placeholder="Enter mother's full name"
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500"
+            />
+          </div>
+
           {/* Date of Delivery */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -141,7 +172,7 @@ export default function PostDelivery({ user }) {
               name="delivery_date"
               value={formData.delivery_date}
               onChange={handleChange}
-              className="w-full p-3 border rounded-xl"
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500"
             />
           </div>
 
@@ -155,7 +186,7 @@ export default function PostDelivery({ user }) {
               value={formData.complications}
               onChange={handleChange}
               placeholder="Describe complications (leave blank if none)"
-              className="w-full p-3 border rounded-xl"
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500"
               rows={3}
             />
           </div>
@@ -170,7 +201,7 @@ export default function PostDelivery({ user }) {
               value={formData.child_weight}
               onChange={handleNumberChange}
               placeholder="e.g., 3.2"
-              className="w-full p-3 border rounded-xl"
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500"
             />
           </div>
 
@@ -181,12 +212,12 @@ export default function PostDelivery({ user }) {
             </label>
             <input
               name="child_diseases"
-              value={formData.child_diseases}
+              value={Array.isArray(formData.child_diseases) ? formData.child_diseases.join(",") : formData.child_diseases}
               onChange={(e) =>
                 setFormData((p) => ({ ...p, child_diseases: e.target.value.split(",") }))
               }
               placeholder="e.g., Jaundice, Heart condition"
-              className="w-full p-3 border rounded-xl"
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500"
             />
             <p className="text-xs text-gray-500 mt-1">
               Enter multiple diseases separated by commas
@@ -203,7 +234,7 @@ export default function PostDelivery({ user }) {
               value={formData.notes}
               onChange={handleChange}
               placeholder="Optional"
-              className="w-full p-3 border rounded-xl"
+              className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-orange-500"
             />
           </div>
 
@@ -212,10 +243,8 @@ export default function PostDelivery({ user }) {
             <button
               type="submit"
               disabled={submitting}
-              className={`flex-1 py-3 rounded-xl ${
-                submitting
-                  ? "bg-gray-300 text-gray-600"
-                  : "bg-orange-600 text-white"
+              className={`flex-1 py-3 rounded-xl transition shadow ${
+                submitting ? "bg-gray-300 text-gray-600" : "bg-orange-600 text-white hover:bg-orange-700"
               }`}
             >
               {submitting ? "Submitting..." : "Submit"}
@@ -224,7 +253,7 @@ export default function PostDelivery({ user }) {
               type="button"
               onClick={resetForm}
               disabled={submitting}
-              className="px-5 py-3 rounded-xl border"
+              className="px-5 py-3 rounded-xl border border-gray-300 hover:bg-gray-50"
             >
               Reset
             </button>
